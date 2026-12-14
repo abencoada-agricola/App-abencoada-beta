@@ -25,7 +25,8 @@ function detail(r,answers=[]){
  return {...receipt(r),captured_at:r.OpeCaptura,operator:r.UsuNome,fleet_code:r.FroCod,data:d,removal_reason:r.OpeMotivo};
 }
 async function bootstrap(u){
- const fleets=await query('SELECT * FROM dbo.BETA_FROTAS'),locations=await query('SELECT * FROM dbo.BETA_LOCAIS'),questions=await query('SELECT * FROM dbo.BETA_PERGUNTAS ORDER BY PerVersao DESC,PerOrdem'),rules=await query('SELECT * FROM dbo.BETA_REGRAS');
+ // Current mobile inputs accept numeric codes. Legacy references remain in SQL for history.
+ const fleets=await query('SELECT * FROM dbo.BETA_FROTAS'),locations=await query("SELECT * FROM dbo.BETA_LOCAIS WHERE LocCod<>N'' AND MatCod<>N'' AND LocCod NOT LIKE N'%[^0-9]%' AND MatCod NOT LIKE N'%[^0-9]%'"),questions=await query('SELECT * FROM dbo.BETA_PERGUNTAS ORDER BY PerVersao DESC,PerOrdem'),rules=await query('SELECT * FROM dbo.BETA_REGRAS');
  const templates=new Map();for(const q of questions){const key=q.FroCod+':'+q.PerVersao;if(!templates.has(key))templates.set(key,{fleet_code:q.FroCod,version:q.PerVersao,questions:[]});templates.get(key).questions.push({id:q.PerId,text:q.PerTexto});}
  return {user:u,fleets:fleets.map(f=>({code:f.FroCod,name:f.FroNome,type:'TESTE',model:'FICTÍCIO',active:true,is_test:true,version:0,meter_fields:{km:f.FroKm,engine:f.FroMotor,elevator:f.FroElevador},tank_capacity:f.FroCapacidade==null?null:String(f.FroCapacidade)})),locations:locations.map(l=>({local_code:l.LocCod,material_code:l.MatCod,local_name:l.LocNome,material_name:l.MatNome,reading:String(l.LocLeitura),is_test:true,simulated_meter:false,version:0})),materials:[...new Map(locations.map(l=>[l.MatCod,{code:l.MatCod,name:l.MatNome}])).values()],rules:{allow_future_date:rules[0].RegDataFutura},checklist_templates:[...templates.values()],generated_at:new Date().toISOString()};
 }

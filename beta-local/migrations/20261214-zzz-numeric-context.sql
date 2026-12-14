@@ -1,0 +1,9 @@
+-- Additional fictitious references matching the unchanged numeric mobile forms.
+-- Preserve legacy rows and all accepted operation payloads/receipts.
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+IF NOT EXISTS(SELECT 1 FROM dbo.BETA_LOCAIS WHERE LocCod=N'900001' AND MatCod=N'900003')
+ INSERT dbo.BETA_LOCAIS VALUES(N'900001',N'900003',N'LOCAL FICTÍCIO A',N'DIESEL DE TESTE',100);
+IF NOT EXISTS(SELECT 1 FROM dbo.BETA_LOCAIS WHERE LocCod=N'900002' AND MatCod=N'900003')
+ INSERT dbo.BETA_LOCAIS VALUES(N'900002',N'900003',N'LOCAL FICTÍCIO B',N'DIESEL DE TESTE',0);
+COMMIT;

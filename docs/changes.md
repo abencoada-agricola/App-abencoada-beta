@@ -1,5 +1,13 @@
 # Alterações atuais
 
+## 14 de dezembro de 2026 — validação no Nothing Phone
+
+Login, retomada da sessão após reinício sem API, preservação da fila offline e reenvio único validados no Nothing Phone A063 com Android 17 e APK 2.0.56. Cinco registros fictícios capturados pelo aparelho e confirmados no SQL beta: um abastecimento, uma transferência, um checklist e duas ocorrências sem foto. Fila web/nativa vazia ao concluir; nenhum dado do aparelho foi apagado. Câmera/QR não exercitados nesta verificação; fotos continuam dependentes de S3 de testes.
+
+Corrigidas as referências fictícias usadas no contexto de captura: os campos do app aceitam somente códigos numéricos, mas os locais/materiais iniciais continham letras. A nova migration adiciona locais 900001/900002 e material 900003, sem alterar referências antigas, operações, recibos ou seus hashes. O bootstrap local apresenta somente referências compatíveis com os campos atuais. Esta restrição é do protótipo local e não define uma regra nova para o ERP.
+
+Backup COPY_ONLY com CHECKSUM validado por RESTORE VERIFYONLY antes da aplicação; rollback simulado, contagem/checksum de operações preservados e reaplicação idempotente conferida. Setup SQL passa a ler migrations em UTF-8. Integração SQL/HTTP e navegador aprovados, com regressão para seleção real de local/material e nomes Unicode. O APK permanece 2.0.56: não houve mudança no cliente instalado. Adicionado `Conectar-Celular-Beta.ps1` para refazer a comunicação USB sem alterar armazenamento ou permissões do aparelho.
+
 ## 14 de dezembro de 2026 — beta 2.0.56
 
 A pedido do usuário, o texto da faixa do ícone passou de `beta` para `teste`. A faixa azul agora chega até o rodapé, sem margem branca inferior, e o logo original está centralizado na área branca acima dela. Composição atualizada nos ícones adaptativos Android, PNGs legados, mobile e PWA; matriz vetorial em `assets/beta/app-icon.svg`. Mantidos nome Abençoada Beta, applicationId e dados/filas da instalação existente.

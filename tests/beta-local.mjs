@@ -17,9 +17,9 @@ try{
  assert.equal((await call('/api/v1/auth/login',{username:'beta',password:'incorrect'})).status,401);
  assert.equal((await call('/api/v1/auth/login',{username:'beta',password:password+' '})).status,401,'Senhas não devem ser aparadas.');
  const login=await call('/api/v1/auth/login',{username:'beta',password});assert.equal(login.status,200);token=login.data.token;
- const snapshot=(await call('/api/v1/bootstrap')).data;validateBootstrap(snapshot,login.data.user.id,base);assert(snapshot.fleets.every(f=>f.is_test));
+ const snapshot=(await call('/api/v1/bootstrap')).data;validateBootstrap(snapshot,login.data.user.id,base);assert(snapshot.fleets.every(f=>f.is_test));assert(snapshot.locations.every(l=>/^\d+$/.test(l.local_code)&&/^\d+$/.test(l.material_code)));assert(snapshot.locations.some(l=>l.local_name==='LOCAL FICTÍCIO A'));
  assert.equal((await call('/api/v1/devices',{device_id:randomUUID()})).status,201);
- const refuel={submission_id:randomUUID(),kind:'refuel',captured_at:new Date().toISOString(),data:{fleet_code:'900000',local_code:'BETA-A',material_code:'DIESEL',date:new Date().toISOString().slice(0,10),mode:'manual',liters:'2.5',meter_fields:{km:false,engine:true,elevator:false},readings:{engine:'1'},work_front:'TESTE DE INTEGRAÇÃO'}};
+ const refuel={submission_id:randomUUID(),kind:'refuel',captured_at:new Date().toISOString(),data:{fleet_code:'900000',local_code:'900001',material_code:'900003',date:new Date().toISOString().slice(0,10),mode:'manual',liters:'2.5',meter_fields:{km:false,engine:true,elevator:false},readings:{engine:'1'},work_front:'TESTE DE INTEGRAÇÃO'}};
  const saved=await call('/api/v1/operations',refuel);assert.equal(saved.status,201,JSON.stringify(saved.data));assertReceipt(saved.data,{command:refuel});
  assert.equal((await call('/api/v1/operations',{...refuel,submission_id:randomUUID(),data:{...refuel.data,date:'2026-99-99'}})).status,422);
  assert.equal((await call('/api/v1/operations',refuel)).data.duplicate,true);
@@ -31,7 +31,7 @@ try{
  assert.equal((await call('/api/v1/operations',photos)).status,503);assert.equal((await call('/api/v1/submissions/'+photos.submission_id)).status,404);
  const template=snapshot.checklist_templates[0],checklist={submission_id:randomUUID(),kind:'checklist',captured_at:new Date().toISOString(),data:{fleet_code:'900000',template_version:template.version,answers:template.questions.map(q=>({question_id:q.id,status:'PERFEITO'}))}};
  const checklistSaved=await call('/api/v1/operations',checklist);assert.equal(checklistSaved.status,201,JSON.stringify(checklistSaved));
- const transfer={submission_id:randomUUID(),kind:'transfer',captured_at:new Date().toISOString(),data:{local_code:'BETA-A',material_code:'DIESEL',destination_code:'BETA-B',recorder_start:'100',recorder_end:'102.5'}};
+ const transfer={submission_id:randomUUID(),kind:'transfer',captured_at:new Date().toISOString(),data:{local_code:'900001',material_code:'900003',destination_code:'900002',recorder_start:'100',recorder_end:'102.5'}};
  assert.equal((await call('/api/v1/operations',transfer)).status,201);
  const precise={...transfer,submission_id:randomUUID(),data:{...transfer.data,recorder_start:'999999999.00000001',recorder_end:'999999999.00000002'}};
  const preciseSaved=await call('/api/v1/operations',precise);assert.equal(preciseSaved.status,201);assert.equal((await call('/api/v1/operations/'+preciseSaved.data.id)).data.data.liters,'0.00000001');

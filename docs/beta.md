@@ -27,7 +27,7 @@ O script prepara somente o banco `APP_ABENCOADA_BETA`, aplica as migrations nova
 - Interface mobile no computador: http://127.0.0.1:4788/mobile/
 - Verificação do ambiente: http://127.0.0.1:4788/health
 - Usuário: `beta`. A senha aleatória fica somente em `beta-local/private/acesso.txt`, ignorado pelo Git. Não publicá-la.
-- Frota fictícia: `900000`; locais `BETA-A` e `BETA-B`; material `DIESEL`.
+- Frota fictícia: `900000`; locais `900001` e `900002`; material `900003` (DIESEL DE TESTE). São códigos exclusivos de teste, sem correspondência ERP presumida. As referências alfanuméricas antigas permanecem no banco para preservar históricos e recibos; não aparecem no catálogo de novas capturas, pois os campos atuais do app aceitam somente números.
 - Para executar em segundo plano: `.\Iniciar-Beta.ps1 -Background`. Logs e PID ficam em `beta-local/`, fora do Git. A API foi iniciada assim neste computador; não foi configurada inicialização automática do Windows.
 
 A API só escuta `127.0.0.1`, rejeita hosts/origens externos e não permite acesso público. Ela usa parâmetros SQL, hashes scrypt nas senhas, hashes dos tokens, expiração/revogação de sessão, autorização por usuário/perfil, recibos duráveis e uma transação para cada envio. As operações e respostas têm colunas relacionais; não se grava JSON de negócio no banco. `BETA_AUDITORIA` preserva ações de envio, remoção, restauração e providências. São estruturas exclusivas do beta, sem equivalência ERP presumida.
@@ -63,6 +63,10 @@ adb install -r output/beta/abencoada-beta.apk
 ```
 
 Reaplicar `adb reverse` após reconectar ou reiniciar o celular. O computador precisa estar ligado e a API executando. A permissão HTTP existe somente no manifesto `debug`; builds release continuam exigindo HTTPS. A instalação física e os recursos de câmera/QR/notificação exigem conferência no aparelho. Não há acesso remoto por rede móvel nesta etapa.
+
+Para refazer a comunicação USB de forma guiada, execute `.\Conectar-Celular-Beta.ps1` na raiz. O comando verifica a API beta e um aparelho autorizado, configura somente a porta de testes e preserva os dados existentes. Com vários aparelhos conectados, informe `-Serial`.
+
+Validado no Nothing Phone A063, Android 17, com APK 2.0.56: login admin, captura dos quatro tipos sem foto, persistência da fila após reinício sem acesso à API e envio sem duplicação ao restaurar a conexão USB. A conta admin deste computador é uma configuração local, separada da conta fictícia inicial beta; nenhuma senha foi incluída no Git ou APK. Câmera/QR e S3 de fotos não foram homologados por essa verificação.
 
 ## Testar e integrar
 
