@@ -10,6 +10,8 @@ Validação: testes do app, resolução de imports/cache e regressão de ativaç
 
 A conferência real encontrou falta de cálculo do resultado no adaptador de checklist. Corrigido o mapeamento para derivar PERFEITO/ATENCAO/CRITICO das respostas e rejeitar situação desconhecida. A API beta passa a aceitar os estados canônicos do contrato, mantendo compatibilidade com grafias acentuadas e devolvendo estados canônicos; providências incluem autor e horário. Correção implantada na Edge, com testes sintéticos e dois checklists via HTTPS (atenção/crítico) e validação dos detalhes no painel. As sessões do celular e do painel foram preservadas. Não houve alteração de schema nem atualização do APK.
 
+Substituídos os tons vermelhos/salmão herdados dos estilos de erro e situação por azul nos temas claro e escuro, conforme a preferência do usuário. Mantidos os rótulos de severidade e contraste; build estático conferido.
+
 ## 14 de dezembro de 2026 — beta online 2.0.58 no Nothing Phone
 
 Aplicadas migrations novas ao Supabase exclusivo para reproduzir a estrutura operacional documentada de 21 tabelas e 233 campos, com portabilidade explícita SQL Server/PostgreSQL. Implementado adaptador HTTP compartilhado para Edge e testes, mantendo login/Bearer, quatro comandos, recibos, permissões, auditoria, versão de checklist e histórico relacional. Credenciais do servidor fora do cliente; tabelas privadas com RLS. Snapshot autorizado do GMAIS preservado separadamente.
