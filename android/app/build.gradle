@@ -12,7 +12,7 @@ android {
     namespace = "br.com.abencoada.diesel"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "br.com.abencoada.diesel"
+        applicationId "br.com.abencoada.diesel.beta"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode = releaseCode.toInteger()

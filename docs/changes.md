@@ -1,5 +1,13 @@
 # Alterações atuais
 
+## 14 de dezembro de 2026 — repositório beta independente
+
+Cópia do principal publicado em `21554835580abc9542397cbd3ba47665b7a21d91`, com histórico preservado. Criados nome, applicationId, ícones com faixa azul `beta`, identidade PWA e identificação discreta no rodapé. Mesmas telas, contratos e filas; o beta usa armazenamento Android próprio. Nenhuma alteração publicada no principal.
+
+Preparada API inicial local em loopback e banco novo `APP_ABENCOADA_BETA`, com migrations próprias, autenticação Windows para o SQL e apenas dados fictícios. Senha do usuário beta gerada fora do Git. Persistência relacional e recibos transacionais; produção bloqueada no build. S3 separado pendente, fotos recusadas sem recibo e mantidas na fila. Publicação HTTPS depende da configuração beta; teste e APK locais usam loopback, com HTTP liberado apenas em debug.
+
+Validação: testes do app e integração SQL/HTTP aprovados. O stub do teste ERP agora declara uma URL sintética em vez de depender da URL padrão de produção. Guia, limites e integração futura: [beta.md](beta.md).
+
 ## 11 de dezembro de 2026
 
 Acesso Android persistente: após uma entrada válida, o app retoma a conta ao reabrir sem rede por meio da chave não exportável do cache criptografado. Removido o prazo local de 30 dias; sair exige ação explícita. Token expirado pausa o envio e oferece validação sem expulsar o usuário do app. A seleção de local/material/frente passa a ser editável na tela inicial e fica preservada entre entradas, sem modificar a fila capturada ou os rascunhos. Os testes de armazenamento, interface e navegador passaram, incluindo reinício completo do navegador com perfil em disco, reentrada offline após sair e recibos dos quatro tipos de operação. API e Android físico continuam exigindo homologação própria. Detalhes em [offline-access.md](offline-access.md).

@@ -1,6 +1,6 @@
 {
-  "appId": "br.com.abencoada.diesel",
-  "appName": "Abençoada",
+  "appId": "br.com.abencoada.diesel.beta",
+  "appName": "Abençoada Beta",
   "webDir": "mobile-dist",
   "server": {
     "androidScheme": "https"

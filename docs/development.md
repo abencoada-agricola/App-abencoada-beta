@@ -1,5 +1,7 @@
 # Desenvolvimento
 
+Este checkout é o **Abençoada Beta**. Consulte [beta.md](beta.md) para iniciar a API/banco locais, compilar o APK de testes e integrar funções aprovadas no principal. A URL de produção descrita abaixo pertence à arquitetura original: neste beta ela está bloqueada. Builds locais usam explicitamente `API_V1_URL=http://127.0.0.1:4788` e `REQUIRE_HTTPS=false`; publicação exige uma API HTTPS de testes separada em `BETA_API_V1_URL`. Não há fallback para a API principal.
+
 Android e painel usam somente a API HTTPS `https://gmaiserp-api.gmais-sistemas.com.br`. SQL Server e S3 são acessados pelo servidor da API. O cliente nunca recebe credenciais desses serviços. Os cadastros oficiais serão fornecidos pelo GMAIS por uma interface autorizada; essa integração ainda depende da implementação do provedor.
 
 ## Preparar e testar

@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Beta Android APK
 on:
   workflow_dispatch:
   push:
@@ -29,6 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   apk:
+    if: vars.BETA_API_V1_URL != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,12 +44,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Select app version without digits 1 or 3
-        run: node scripts/app-version.mjs "$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+        run: |
+          BASE_BUILD=$(node -p "require('./app-version.json').buildNumber")
+          node scripts/app-version.mjs "$((BASE_BUILD + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - run: npm run build:mobile
         env:
           APP_BACKEND: 'api-v1'
           REQUIRE_HTTPS: 'true'
-          API_V1_URL: ${{ vars.API_V1_URL || 'https://gmaiserp-api.gmais-sistemas.com.br' }}
+          API_V1_URL: ${{ vars.BETA_API_V1_URL }}
       - run: npx cap sync android
       - name: Prepare signing key
         env:
@@ -68,23 +71,23 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk
       - name: Prepare download
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk abencoada.apk
-          sha256sum abencoada.apk > abencoada.apk.sha256
+          cp android/app/build/outputs/apk/release/app-release.apk abencoada-beta.apk
+          sha256sum abencoada-beta.apk > abencoada-beta.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: abencoada-apk
+          name: abencoada-beta-apk
           path: |
-            abencoada.apk
-            abencoada.apk.sha256
+            abencoada-beta.apk
+            abencoada-beta.apk.sha256
       - name: Publish APK
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
-          Aplicativo Android com login, QR de frotas, leituras anteriores e registros offline. Requer Android 8 ou posterior.
+          Abençoada Beta: aplicativo de testes, instalado separadamente do principal. Requer Android 8 ou posterior.
 
-          Cadastros oficiais mantidos pelo GMAIS. A API externa precisa estar adaptada ao contrato atual. Preserve os registros pendentes ao atualizar.
+          Conecta somente à API de testes configurada neste repositório. Preserve os registros pendentes ao atualizar. Não importar dados reais sem autorização.
 
           NOTES
-          gh release create "android-${APP_VERSION}" abencoada.apk abencoada.apk.sha256 --target "$GITHUB_SHA" --title "Abençoada · Android ${APP_VERSION}" --notes-file "$RUNNER_TEMP/release-notes.md"
+          gh release create "beta-android-${APP_VERSION}" abencoada-beta.apk abencoada-beta.apk.sha256 --prerelease --target "$GITHUB_SHA" --title "Abençoada Beta · Android ${APP_VERSION}" --notes-file "$RUNNER_TEMP/release-notes.md"

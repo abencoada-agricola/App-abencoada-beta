@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-const source=(await readFile('mobile/system-bars.js','utf8')).replace(/^import .*;\n/gm,'').replaceAll('export ','');
+const source=(await readFile('mobile/system-bars.js','utf8')).replace(/^import .*;\r?\n/gm,'').replaceAll('export ','');
 const calls=[],appearance=[];let platform='android';
 let login=false,reservedBottom=0;const root={dataset:{theme:'dark'},style:{getPropertyValue:()=>String(reservedBottom)}};
 const state={Capacitor:{getPlatform:()=>platform},registerPlugin:()=>({apply:async value=>appearance.push(value)}),SystemBarsStyle:{Dark:'DARK',Light:'LIGHT'},SystemBarType:{StatusBar:'status',NavigationBar:'navigation'},SystemBars:{setStyle:async value=>calls.push(value),show:async()=>{}},document:{documentElement:root,body:{classList:{contains:()=>login}}},window:{addEventListener(){}},MutationObserver:class{observe(){}},console};

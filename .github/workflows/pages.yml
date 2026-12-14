@@ -1,4 +1,4 @@
-name: Publicar sistema
+name: Publicar painel beta
 on:
   push:
     branches: [main]
@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: vars.BETA_API_V1_URL != ''
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -28,7 +29,7 @@ jobs:
         env:
           APP_BACKEND: 'api-v1'
           REQUIRE_HTTPS: 'true'
-          API_V1_URL: ${{ vars.API_V1_URL || 'https://gmaiserp-api.gmais-sistemas.com.br' }}
+          API_V1_URL: ${{ vars.BETA_API_V1_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

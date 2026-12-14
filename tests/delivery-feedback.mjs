@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-const source=(await readFile('mobile/delivery.js','utf8')).replace(/^import .*;\n/gm,'').replaceAll('export ','');
+const source=(await readFile('mobile/delivery.js','utf8')).replace(/^import .*;\r?\n/gm,'').replaceAll('export ','');
 const notices=[],nativeCalls=[],storage=new Map([['delivery-permission-asked','yes']]);let nativeEnabled=false;
 const native={status:async()=>({enabled:nativeEnabled}),request:async()=>{nativeCalls.push('permission');return {enabled:nativeEnabled}},delivered:async value=>{nativeCalls.push(value);throw Error('notifications disabled')}};
 const state={Capacitor:{getPlatform:()=> 'android'},registerPlugin:()=>native,showDelivered:n=>notices.push(n),localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}};

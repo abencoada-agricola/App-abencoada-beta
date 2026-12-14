@@ -4,6 +4,8 @@ const user={id,name:'TESTE',username:'teste',role:'admin',permissions:{refuel:tr
 const auth={token:'synthetic',user,expires_at:'2099-12-11T12:00:00Z',password_change_required:false};
 globalThis.localStorage={getItem:()=>JSON.stringify(auth),setItem(){},removeItem(){}};
 const calls=[];
+const {config}=await import('../web/config.js');
+config.url='https://api.example.test'; // The beta deliberately has no default server.
 globalThis.fetch=async(url,options={})=>{const path=new URL(url).pathname;calls.push({path,method:options.method});let body={};
  if(path==='/api/v1/bootstrap')body={user,fleets:[],locations:[],materials:[],checklist_templates:[],rules:{allow_future_date:false},generated_at:'2026-12-11T12:00:00Z'};
  else if(path==='/api/v1/operations')body={items:[],next_cursor:null};

@@ -1,0 +1,85 @@
+# Abençoada Beta
+
+Criado em 14/12/2026 a partir de `abencoada-agricola/App-Abencoada`, commit `21554835580abc9542397cbd3ba47665b7a21d91` (main publicado). Alterações não publicadas da pasta original não foram copiadas. O histórico Git foi preservado para facilitar a integração futura.
+
+## Identidade e isolamento
+
+- Repositório: https://github.com/abencoada-agricola/App-abencoada-beta
+- Pasta: `C:\Users\Usuario\Documents\App-abencoada-beta`.
+- Nome de instalação: **Abençoada Beta**; applicationId: `br.com.abencoada.diesel.beta`. O namespace Java original é mantido para reutilizar os componentes sem mudar o app principal.
+- Ícone original como referência, com faixa azul inferior e texto `beta`. Matriz: `assets/beta/app-icon.png`; variantes Android, favicon e PWA atualizadas. As telas e os fluxos funcionais vieram do app principal.
+- App principal e beta têm instalações, sessões, permissões Android e filas próprias. Não importar a fila do principal, desinstalá-lo ou apagar seus dados.
+- API principal bloqueada em `scripts/api-v1-config.mjs`. Não existe URL de produção como fallback. Esse bloqueio do hostname conhecido é uma proteção contra erro de configuração, não uma garantia sobre um servidor arbitrário: qualquer futura URL precisa apontar para recursos efetivamente separados.
+
+## Ambiente local
+
+Requisitos: Windows, Node.js 22 ou posterior, npm, SQL Server local ativo, `sqlcmd` e uma conta Windows autorizada a criar o banco beta. A autenticação SQL usa a conta Windows; nenhum login SQL ou senha do servidor é copiado.
+
+Na raiz, após `npm ci`, execute:
+
+```powershell
+.\Iniciar-Beta.ps1
+```
+
+O script prepara somente o banco `APP_ABENCOADA_BETA`, aplica as migrations novas de `beta-local/migrations`, compila as interfaces e inicia a API em loopback. Executar novamente preserva a senha, os cadastros e os registros existentes. Não executa os instaladores SQL históricos do principal.
+
+- Painel: http://127.0.0.1:4788
+- Interface mobile no computador: http://127.0.0.1:4788/mobile/
+- Verificação do ambiente: http://127.0.0.1:4788/health
+- Usuário: `beta`. A senha aleatória fica somente em `beta-local/private/acesso.txt`, ignorado pelo Git. Não publicá-la.
+- Frota fictícia: `900000`; locais `BETA-A` e `BETA-B`; material `DIESEL`.
+- Para executar em segundo plano: `.\Iniciar-Beta.ps1 -Background`. Logs e PID ficam em `beta-local/`, fora do Git. A API foi iniciada assim neste computador; não foi configurada inicialização automática do Windows.
+
+A API só escuta `127.0.0.1`, rejeita hosts/origens externos e não permite acesso público. Ela usa parâmetros SQL, hashes scrypt nas senhas, hashes dos tokens, expiração/revogação de sessão, autorização por usuário/perfil, recibos duráveis e uma transação para cada envio. As operações e respostas têm colunas relacionais; não se grava JSON de negócio no banco. `BETA_AUDITORIA` preserva ações de envio, remoção, restauração e providências. São estruturas exclusivas do beta, sem equivalência ERP presumida.
+
+O contrato HTTP acompanha os caminhos consumidos pelo cliente, mas este servidor é uma implementação inicial para testes locais. Não comprova paridade com a API do fornecedor, homologação das regras reais de estoque/medidores, multiempresa, concorrência de estoque ou prontidão para produção. Não expor à internet nem colocar dados reais neste ambiente. O processo usa as permissões da conta Windows local.
+
+### Modelagem exclusiva do ambiente local
+
+| Estrutura | Finalidade e correspondência HTTP |
+| --- | --- |
+| BETA_AMBIENTE / BETA_REGRAS | Marcador de isolamento e regra `allow_future_date`. |
+| BETA_USUARIOS / BETA_SESSOES / BETA_DISPOSITIVOS | Conta fictícia, autorização local e dispositivo. Sem importação ERP. |
+| BETA_FROTAS / BETA_LOCAIS | Referências fictícias para bootstrap: `FroCod` corresponde a `fleet_code`; `LocCod`/`MatCod`, a `local_code`/`material_code`. |
+| BETA_PERGUNTAS / BETA_RESPOSTAS | Versões do modelo, perguntas e snapshots de respostas/providências. IDs são UUIDs do contrato. |
+| BETA_OPERACOES | `OpeEnvio` é `submission_id` único, preservado no reenvio; `OpeId`, o recibo interno. Colunas próprias para os quatro tipos, datas, medidores e contexto. |
+| BETA_AUDITORIA | Eventos do ambiente beta, sem reescrever recibos ou apagar históricos. |
+
+As 11 tabelas são exclusivas do teste local, não réplicas das tabelas aplicadas no principal nem correspondências oficiais com GMAIS. Códigos são Unicode/texto, sem conversão para uma identidade ERP presumida. Quantidades usam `decimal(18,8)` para manter as oito casas aceitas pelo cliente; permissões são `bit`, eventos são `datetimeoffset` e a data do abastecimento é `date`. Frente de trabalho mantém o limite de 120 caracteres. Os demais limites estão explícitos na migration e nos validadores locais; exigem revisão antes de qualquer uso além dos testes fictícios. Nenhuma migration histórica aplicada foi editada.
+
+Fotos dependem de S3 de testes, ainda não configurado. Um envio com foto recebe `503 S3_NOT_CONFIGURED`, sem recibo: o app mantém a pendência para reenvio. Não há tabela de fotos, imagem/base64 no SQL ou cópia de buckets reais. Ocorrências sem foto funcionam. Não foram consultados ou alterados registros do GMAIS nem do banco principal.
+
+## APK e celular
+
+Execute `.\Preparar-APK-Beta.ps1` com JDK 21, Android SDK e dependências instalados. O script usa as versões de `app-version.json`, executa testes Java e gera `output/beta/abencoada-beta.apk`. `JAVA_HOME` e `ANDROID_HOME` podem ser informados antes da execução. A chave debug local permanece a mesma entre builds neste computador.
+
+O APK local usa `http://127.0.0.1:4788`. Com o celular conectado por USB e a depuração USB autorizada:
+
+```powershell
+adb reverse tcp:4788 tcp:4788
+adb install -r output/beta/abencoada-beta.apk
+```
+
+Reaplicar `adb reverse` após reconectar ou reiniciar o celular. O computador precisa estar ligado e a API executando. A permissão HTTP existe somente no manifesto `debug`; builds release continuam exigindo HTTPS. A instalação física e os recursos de câmera/QR/notificação exigem conferência no aparelho. Não há acesso remoto por rede móvel nesta etapa.
+
+## Testar e integrar
+
+```text
+npm test
+npm run test:beta-local
+npm run test:browser
+```
+
+`test:beta-local` exige a preparação do SQL local. Cria somente registros e usuários fictícios no banco beta; os registros permanecem como evidência de teste. `test:browser` usa sua própria API/vídeo sintéticos e requer Chrome/Playwright. Depois dos testes, execute novamente `Iniciar-Beta.ps1` para recompilar com a API local correta.
+
+O CI `Beta checks` executa os testes independentes do SQL em pushes e PRs. A publicação HTTPS de APK/site depende de `BETA_API_V1_URL`, GitHub Pages e dos segredos de assinatura próprios deste repositório; permanece bloqueada enquanto não houver essa configuração. Credenciais, variáveis, chaves e banco de produção não foram copiados.
+
+Novas funções devem ficar em branches `codex/<funcao>` deste repositório e passar pelos testes e pela conferência no aparelho. Depois da aprovação, criar um PR de integração no principal ou transportar os commits funcionais selecionados. Excluir dessa integração a identidade beta, ícones beta, API/banco locais e configuração de publicação beta. Não fazer merge automático de toda a main beta no principal.
+
+O remoto `upstream` local permite consultar o principal e tem push desabilitado; `origin` aponta para o beta. Nenhum push foi feito no principal.
+
+## Validação inicial
+
+`npm test` aprovado. Integração SQL/HTTP local aprovada para login, bootstrap, dispositivos, quatro operações, persistência após reinício, reenvio concorrente, conflito de payload, recuperação de recibo, autorização por conta, remoção/restauração, CORS e recusa de foto sem S3. Esses testes são uma base para evoluir o ambiente e não substituem testes das regras completas da API hospedada.
+
+Também aprovados: teste de navegador com API/vídeo sintéticos herdado do principal; `tests/beta-local-browser.mjs` com login mobile, menu e histórico do painel usando o SQL beta real; testes unitários Java e compilação do APK debug `2.0.54` (código `54`). Identidade e assinatura do APK verificadas. Não houve instalação ou homologação física no celular. Graphify atualizado em modo AST, com limitações de extração de Gradle/PowerShell registradas no relatório local.

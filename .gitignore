@@ -25,3 +25,9 @@ dependencies-copy-backup/
 sqlserver/local-preview.png
 sqlserver/connection.local.json
 sqlserver/credentials.local.xml
+
+# Local beta credentials and runtime logs must never be published.
+beta-local/private/
+beta-local/*.log
+beta-local/*.pid
+android/.kotlin/

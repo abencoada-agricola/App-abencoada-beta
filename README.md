@@ -1,6 +1,10 @@
 <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Ícone do App Abençoada" width="120" height="120">
 
-# App Abençoada
+# App Abençoada Beta
+
+Cópia independente do app principal para testar novas funções antes da integração. Ícone com faixa azul `beta`, instalação Android própria e banco/API locais com dados fictícios. O app principal permanece preservado.
+
+**Começar:** execute `Iniciar-Beta.ps1` e acesse [o painel beta local](http://127.0.0.1:4788). Usuário e senha em `beta-local/private/acesso.txt`, fora do Git. Veja [o guia completo](docs/beta.md).
 
 Aplicativo para registrar **abastecimentos, transferências, ocorrências com fotos e checklists das frotas**, com painel web para gestão e consulta.
 
@@ -8,9 +12,9 @@ Funciona em **Android 8.0 (Oreo) ou superior**, em celulares e tablets. O primei
 
 ## Acessos
 
-- [Painel web](https://abencoada-agricola.github.io/App-Abencoada/)
-- [APK Android](https://github.com/abencoada-agricola/App-Abencoada/releases/latest/download/abencoada.apk)
-- [Documentação da API](https://gmaiserp-api.gmais-sistemas.com.br/docs)
+- [Painel beta local](http://127.0.0.1:4788)
+- APK beta local: `output/beta/abencoada-beta.apk`, gerado por `Preparar-APK-Beta.ps1`.
+- [API local e diferenças do ambiente beta](docs/beta.md)
 
 ## Funções principais
 
@@ -27,7 +31,7 @@ As funções disponíveis dependem das permissões da conta. Checklist também d
 
 ## Comunicação entre app, site e banco
 
-O banco definido é o **SQL Server / APP_ABENCOADA**. Android e site usam a mesma **API HTTPS**; o site consulta os registros recebidos do app por essa API. Celulares e navegadores não acessam o SQL diretamente.
+O beta usa **SQL Server / APP_ABENCOADA_BETA**, somente neste computador. A documentação herdada abaixo descreve a arquitetura de referência do principal. Android e site usam a mesma **API HTTPS**; o site consulta os registros recebidos do app por essa API. Celulares e navegadores não acessam o SQL diretamente.
 
 ```mermaid
 flowchart TD
