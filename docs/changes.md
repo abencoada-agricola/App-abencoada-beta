@@ -12,6 +12,8 @@ A conferência real encontrou falta de cálculo do resultado no adaptador de che
 
 Substituídos os tons vermelhos/salmão herdados dos estilos de erro e situação por azul nos temas claro e escuro, conforme a preferência do usuário. Mantidos os rótulos de severidade e contraste; build estático conferido.
 
+Uma publicação posterior falhou na consulta de metadados logo após o upload bem-sucedido: o GitHub retornou zero artifacts e o mesmo arquivo apareceu na API em seguida. Adicionada verificação com tentativas limitadas antes do deploy e permissão de leitura de Actions. O site anterior continuou disponível durante a falha.
+
 ## 14 de dezembro de 2026 — beta online 2.0.58 no Nothing Phone
 
 Aplicadas migrations novas ao Supabase exclusivo para reproduzir a estrutura operacional documentada de 21 tabelas e 233 campos, com portabilidade explícita SQL Server/PostgreSQL. Implementado adaptador HTTP compartilhado para Edge e testes, mantendo login/Bearer, quatro comandos, recibos, permissões, auditoria, versão de checklist e histórico relacional. Credenciais do servidor fora do cliente; tabelas privadas com RLS. Snapshot autorizado do GMAIS preservado separadamente.
