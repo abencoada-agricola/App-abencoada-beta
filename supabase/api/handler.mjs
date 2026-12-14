@@ -107,7 +107,7 @@ export function createHandler({pool}){
   if(request.method==='OPTIONS')return response(null,204);
   let db;
   try{
-   const url=new URL(request.url),path=url.pathname.replace(/^\/functions\/v1\/abencoada-beta-api/,''),method=request.method;
+   const url=new URL(request.url),path=url.pathname.replace(/^\/(?:functions\/v1\/)?abencoada-beta-api(?=\/|$)/,''),method=request.method;
    if(['/health','/health/live'].includes(path))return response({environment:'beta-supabase',version:'api-v1'});
    let body={};if(['POST','PUT','PATCH'].includes(method)){
     const reader=request.body?.getReader(),chunks=[];let size=0;

@@ -5,15 +5,17 @@ import {randomUUID} from 'node:crypto';
 import {connect} from '../supabase/admin/connect.mjs';
 import {createHandler} from '../supabase/api/handler.mjs';
 import {validateBootstrap,assertReceipt} from '../web/api-v1-models.js';
-const handler=createHandler({pool:{async connect(){const db=await connect();db.release=()=>db.end();return db;}}});
+const online=process.argv.includes('--http');
+const base=online?'https://fshzxkgikiheluorcubr.supabase.co/functions/v1/abencoada-beta-api':'https://beta.example.test/abencoada-beta-api';
+const handler=online?request=>fetch(request):createHandler({pool:{async connect(){const db=await connect();db.release=()=>db.end();return db;}}});
 const access=await readFile(new URL('../beta-local/private/acesso-admin.txt',import.meta.url),'utf8'),password=access.match(/Senha\s*:\s*(\S+)/i)?.[1];
 let token;let calls=0;
 async function call(path,{method='GET',body,auth=token,status=200}={}){
- const response=await handler(new Request('https://beta.example.test'+path,{method,headers:{...(auth?{Authorization:'Bearer '+auth}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}));
+ const response=await handler(new Request(base+path,{method,redirect:'error',headers:{...(auth?{Authorization:'Bearer '+auth}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}));
  const value=response.status===204?null:await response.json();calls++;
  assert.equal(response.status,status,path+' '+JSON.stringify(value?.error||{}));return value;
 }
-await call('/api/v1/bootstrap',{status:401});
+await call('/health');await call('/health/ready');await call('/api/v1/bootstrap',{status:401});
 await call('/api/v1/auth/login',{method:'POST',body:{username:'admin',password:'invalid-test-password'},status:401});
 const login=await call('/api/v1/auth/login',{method:'POST',body:{username:'admin',password}});token=login.token;
 const bootstrap=await call('/api/v1/bootstrap');validateBootstrap(bootstrap,login.user.id,'https://beta.example.test');
