@@ -2,11 +2,13 @@
 
 ## 14 de dezembro de 2026 — painel beta no GitHub Pages
 
-Preparada publicação do painel em `https://abencoada-agricola.github.io/App-abencoada-beta/`, consumindo a mesma API HTTPS do Supabase usada pelo APK. Dados operacionais continuam no banco privado, carregados somente após login. Não há registros reais, senhas ou credenciais administrativas nos arquivos estáticos.
+Publicado e validado o painel em `https://abencoada-agricola.github.io/App-abencoada-beta/`, consumindo a mesma API HTTPS do Supabase usada pelo APK. Dados operacionais continuam no banco privado, carregados somente após login. Não há registros reais, senhas ou credenciais administrativas nos arquivos estáticos.
 
 Separado o controle da publicação web (`BETA_PANEL_API_V1_URL`) do pipeline Android. Como projetos da organização compartilham a origem github.io, o painel beta passa a usar IndexedDB `abencoada-diesel-beta-web`, cache `abencoada-beta-pages-*` e preferência de tema próprios. Nenhum banco/fila/cookie do principal é migrado ou apagado; o service worker só remove versões antigas do cache beta.
 
-Validação local: testes do app, resolução de imports/cache e regressão de ativação do service worker preservando caches do principal e de outros projetos. Build HTTPS preparado para a API beta. Publicação e navegação real serão conferidas após o workflow.
+Validação: testes do app, resolução de imports/cache e regressão de ativação do service worker preservando caches do principal e de outros projetos. Workflow Pages aprovado, HTTP 200 e login real no endereço publicado. Conferidos dez cadastros de frota, abastecimentos, transferências, ocorrência enviada pelo Nothing Phone e configurações administrativas, sem alterar registros ou permissões nessa navegação.
+
+A conferência real encontrou falta de cálculo do resultado no adaptador de checklist. Corrigido o mapeamento para derivar PERFEITO/ATENCAO/CRITICO das respostas e rejeitar situação desconhecida. A API beta passa a aceitar os estados canônicos do contrato, mantendo compatibilidade com grafias acentuadas e devolvendo estados canônicos; providências incluem autor e horário. Correção implantada na Edge, com testes sintéticos e dois checklists via HTTPS (atenção/crítico) e validação dos detalhes no painel. As sessões do celular e do painel foram preservadas. Não houve alteração de schema nem atualização do APK.
 
 ## 14 de dezembro de 2026 — beta online 2.0.58 no Nothing Phone
 

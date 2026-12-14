@@ -2,7 +2,7 @@
   "projectRef": "fshzxkgikiheluorcubr",
   "function": "abencoada-beta-api",
   "apiBase": "https://fshzxkgikiheluorcubr.supabase.co/functions/v1/abencoada-beta-api",
-  "backendSourceCommit": "72bd4668ef95cd7d5b62d6f817ccc3718ddfb4f1",
+  "backendSourceCommit": "d91d12da57cfed544d7edcab29fc74e6e8e1c8d0",
   "authentication": "api-v1 sessions and restricted device credentials",
   "deployedOn": "2026-12-14",
   "clientVersion": "2.0.58"
