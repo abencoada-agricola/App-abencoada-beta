@@ -51,6 +51,8 @@ Fotos dependem de S3 de testes, ainda não configurado. Um envio com foto recebe
 
 ## APK e celular
 
+A versão **2.0.55** corrige a faixa azul do ícone adaptativo, validada em vários tamanhos no emulador Android. [Baixar APK beta](https://github.com/abencoada-agricola/App-abencoada-beta/releases/download/beta-local-android-2.0.55/abencoada-beta.apk). Atualize sobre a instalação beta existente; não é necessário desinstalar ou apagar dados.
+
 Execute `.\Preparar-APK-Beta.ps1` com JDK 21, Android SDK e dependências instalados. O script usa as versões de `app-version.json`, executa testes Java e gera `output/beta/abencoada-beta.apk`. `JAVA_HOME` e `ANDROID_HOME` podem ser informados antes da execução. A chave debug local permanece a mesma entre builds neste computador.
 
 O APK local usa `http://127.0.0.1:4788`. Com o celular conectado por USB e a depuração USB autorizada:

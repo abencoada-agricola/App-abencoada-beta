@@ -1,5 +1,11 @@
 # Alterações atuais
 
+## 14 de dezembro de 2026 — beta 2.0.55
+
+Corrigido o ícone adaptativo Android: o bitmap com tamanho fixo em dp deixava a faixa beta pequena ou fora da área visível conforme o tamanho solicitado pelo launcher. O logo agora usa margens proporcionais e a faixa azul com letras vetoriais permanece dentro da área segura do ícone. Mantidos os PNGs de ícones não adaptativos, as filas e a identidade de instalação beta.
+
+Versão 2.0.55, código 55; rodapé e APK alinhados. O teste de versões acompanha a base do arquivo oficial sem fixar a versão inicial. Validação: testes do app, testes Java, compilação e teste instrumentado do ícone em 48, 72, 192 e 384 pixels no emulador Android. A versão anterior foi reproduzida e reprovada no teste de visibilidade antes da correção. O servidor continua local; não houve alteração no app principal nem instalação em aparelho físico.
+
 ## 14 de dezembro de 2026 — repositório beta independente
 
 Cópia do principal publicado em `21554835580abc9542397cbd3ba47665b7a21d91`, com histórico preservado. Criados nome, applicationId, ícones com faixa azul `beta`, identidade PWA e identificação discreta no rodapé. Mesmas telas, contratos e filas; o beta usa armazenamento Android próprio. Nenhuma alteração publicada no principal.

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:width="64dp" android:height="64dp" android:gravity="center">
-        <bitmap android:src="@drawable/beta_launcher" android:gravity="fill" android:filter="true" />
+    <!-- Fractions scale with the adaptive icon bounds; fixed dp sizes can be cropped. -->
+    <item>
+        <inset android:insetLeft="24%" android:insetRight="24%" android:insetTop="15%" android:insetBottom="33%">
+            <bitmap android:src="@drawable/abencoada_logo" android:gravity="fill" android:filter="true" />
+        </inset>
     </item>
+    <item android:drawable="@drawable/beta_launcher_badge" />
 </layer-list>

@@ -1,6 +1,8 @@
 # Ícone beta
 
-Matriz: `app-icon.png`. Edição feita com a ferramenta integrada de geração/edição de imagens, usando o ícone Android do principal como referência. As variantes foram dimensionadas com Sharp para Android, mobile e PWA. O ícone adaptativo reutiliza a matriz em `drawable-nodpi/beta_launcher.png`.
+Matriz PNG: `app-icon.png`. Edição feita com a ferramenta integrada de geração/edição de imagens, usando o ícone Android do principal como referência. As variantes foram dimensionadas com Sharp para Android, mobile e PWA.
+
+Desde 2.0.55, o ícone adaptativo Android usa o logo original com margens proporcionais em `ic_launcher_foreground.xml` e a faixa azul com letras vetoriais em `beta_launcher_badge.xml`. A matriz PNG permanece nos ícones não adaptativos. A composição vetorial evita que a faixa seja cortada ou fique pequena por causa de dimensões fixas em dp. Verificação instrumentada: `LauncherIconTest`.
 
 Prompt utilizado:
 
