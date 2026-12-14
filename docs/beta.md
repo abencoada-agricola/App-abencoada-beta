@@ -2,6 +2,16 @@
 
 Criado em 14/12/2026 a partir de `abencoada-agricola/App-Abencoada`, commit `21554835580abc9542397cbd3ba47665b7a21d91` (main publicado). Alterações não publicadas da pasta original não foram copiadas. O histórico Git foi preservado para facilitar a integração futura.
 
+## Versão online atual
+
+O APK beta **2.0.58**, código 58, usa a API HTTPS exclusiva do Supabase. Instalado como atualização no Nothing Phone A063, sem desinstalar ou limpar dados. Não precisa da API local, computador ligado ou encaminhamento USB para se conectar. O primeiro login requer internet; filas, rascunhos e acesso offline continuam protegidos pelo app.
+
+O catálogo contém a amostra autorizada do GMAIS e configurações próprias de teste: dez frotas, oito materiais, dois locais e cinco sugestões de frente. As frotas aparecem numa seleção explícita com código/nome no abastecimento e no checklist, mantendo digitação e QR. Login administrativo configurado pelo usuário, com acesso guardado somente em `beta-local/private/acesso-admin.txt`. Nenhuma senha no APK ou nesta documentação.
+
+Compilar para o ambiente online: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Preparar-APK-Beta.ps1 -Online`. Sem `-Online`, o script mantém o protótipo local descrito abaixo. Detalhes e limites de compatibilidade: [supabase-beta.md](supabase-beta.md). Fotos continuam pendentes de S3 de testes; não usar banco ou bucket do principal.
+
+Validação: testes do app/Java aprovados, 31 chamadas ao endpoint HTTPS, login/contexto e ocorrência confirmada no banco a partir do Nothing Phone sem reverse USB. Antes de cada atualização foram conferidas filas vazias; backup privado preservado. Na 2.0.58 foram selecionadas frotas reais da amostra nos dois fluxos no aparelho, sem gravar operações adicionais nesse teste. A edição de medidores/tipos é configuração exclusiva do beta, sem inferir regras do ERP.
+
 ## Identidade e isolamento
 
 - Repositório: https://github.com/abencoada-agricola/App-abencoada-beta

@@ -4,11 +4,11 @@ Solicitado pelo usuário em 14/12/2026: hospedar um banco de testes no Supabase 
 
 ## Estado confirmado
 
-- O app 2.0.56 instalado ainda usa a API local e o SQL Server APP_ABENCOADA_BETA. A atualização online 2.0.57 está em preparação.
+- O app **2.0.58**, código 58, foi instalado no Nothing Phone e usa a API HTTPS exclusiva do Supabase. A dependência da API local/USB foi removida dessa configuração; o protótipo SQL Server local permanece separado para desenvolvimento.
 - Criado o projeto exclusivo `app-abencoada-beta` (`fshzxkgikiheluorcubr`), na organização Abençoada Agrícola, região São Paulo. Conexão administrativa PostgreSQL validada com TLS e certificado oficial; credencial protegida localmente, fora do Git e do APK.
 - Importada a amostra autorizada em seis tabelas de referência do schema privado `gmais_beta`: 10 frotas, 6 modelos, 8 materiais de combustível, 1 unidade, 2 locais de estoque e 5 locais de serviço descritos como frentes. Existe também uma tabela própria de auditoria da carga. Comparação campo a campo com a amostra de origem aprovada.
 - Criada a estrutura operacional com 21 tabelas e 233 campos do catálogo SQL Server documentado, com nomes preservados, domínios PostgreSQL para bit/datetimeoffset(7), decimais exatos, limites Unicode, 44 CHECKs de origem, 12 FKs e quatro triggers adaptadas. Não é uma cópia integral do GMAIS e não permite executar scripts PostgreSQL no SQL Server.
-- A API `/api/v1` foi implementada e validada diretamente contra PostgreSQL beta. Publicação HTTPS e atualização do aparelho ainda estão em execução. O APK instalado permanece local até concluir essa entrega.
+- API `/api/v1` publicada em `https://fshzxkgikiheluorcubr.supabase.co/functions/v1/abencoada-beta-api`. Endpoint HTTPS validado com 31 chamadas; login, contexto e uma ocorrência sem foto confirmados pelo próprio Nothing Phone no banco. Seleção visível das dez frotas validada no abastecimento e checklist na 2.0.58.
 - O projeto Supabase antigo Abençoada Diesel foi excluído após confirmação explícita. Essa exclusão não alterou o SQL Server do Luiz/GMAIS.
 
 ## Compatibilidade obrigatória com o principal
@@ -32,6 +32,8 @@ A estrutura operacional e a API beta já têm validação inicial de contrato e 
 ## API e configuração operacional do beta
 
 Código compartilhado entre testes e Edge: `supabase/api/handler.mjs`. A Edge usa somente credenciais injetadas no servidor, TLS com CA oficial e o projeto beta fixado. O cliente usa o transporte HTTP `/api/v1`, sem SDK/RPC SQL ou chaves privilegiadas. Sessões com hash, expiração e revogação; credencial do dispositivo restrita a envio e consulta de recibo. Login possui limitação de tentativas persistida.
+
+A implantação pelo painel usa imports fixados no commit de backend registrado em `supabase/deployment.json`; o arquivo versionado da função permite implantação pelo CLI quando houver integração. O JWT legado da plataforma foi substituído pela autenticação própria do handler somente após confirmação explícita do usuário. As tabelas continuam privadas; chamadas sem sessão recebem 401. O runtime pode encaminhar `/abencoada-beta-api/...` ou `/functions/v1/abencoada-beta-api/...`; ambos são normalizados antes de resolver as rotas HTTP.
 
 O schema operacional recebeu a amostra por configuração explícita do beta: dez frotas habilitadas para teste com horímetro de motor, oito materiais, dezesseis pares dos dois locais com os materiais e modelos de checklist fictícios. Essas escolhas são parâmetros de teste, sem afirmar tipo/medidores, disponibilidade ou saldo oficial do ERP. Leituras iniciais desconhecidas permanecem NULL. Mapa completo de empresa/filial/código guardado somente no diretório privado; ambiguidades de código local bloqueiam o seed.
 

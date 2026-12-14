@@ -27,6 +27,11 @@ const state={v1CanOccurrence:()=>state.session.user.role==="admin"||state.sessio
  FormData:class{constructor(form){this.values=form.values}[Symbol.iterator](){return Object.entries(this.values)[Symbol.iterator]()}},
  render(){state.renderFlow()},sync:async()=>{},mirrorQueue:async()=>{},configureNative:async()=>{},login(){}};
 vm.createContext(state);vm.runInContext(ui+save,state);
+state.session.fleets=[{id:'007',name:'FROTA FICTÍCIA',active:true},{id:'008',name:'INATIVA',active:false}];
+state.session.user.permissions=all;state.screen='scan';state.renderFlow();
+assert.match(state.app.innerHTML,/data-fleet-picker/);assert.match(state.app.innerHTML,/<option value="007">007/);assert.doesNotMatch(state.app.innerHTML,/<option value="008">/);
+state.screen='checklist-fleet';state.renderFlow();assert.match(state.app.innerHTML,/data-fleet-picker/);assert.doesNotMatch(state.app.innerHTML,/<form id="checklist-fleet" hidden/);
+state.session.fleets=[];state.screen='menu';
 // Every combination of permissions renders only the enabled entry points.
 for(let bits=0;bits<16;bits++){
  state.session.user.permissions={refuel:!!(bits&1),transfer:!!(bits&2),checklist:!!(bits&4),occurrence:!!(bits&8)};state.screen='menu';state.renderFlow();

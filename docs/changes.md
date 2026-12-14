@@ -1,10 +1,12 @@
 # Alterações atuais
 
-## 14 de dezembro de 2026 — backend online do beta em preparação
+## 14 de dezembro de 2026 — beta online 2.0.58 no Nothing Phone
 
 Aplicadas migrations novas ao Supabase exclusivo para reproduzir a estrutura operacional documentada de 21 tabelas e 233 campos, com portabilidade explícita SQL Server/PostgreSQL. Implementado adaptador HTTP compartilhado para Edge e testes, mantendo login/Bearer, quatro comandos, recibos, permissões, auditoria, versão de checklist e histórico relacional. Credenciais do servidor fora do cliente; tabelas privadas com RLS. Snapshot autorizado do GMAIS preservado separadamente.
 
-Validação inicial real: 29 chamadas API, quatro operações, concorrência idempotente, precisão decimal, credencial restrita do dispositivo, revogação e recusa de foto sem S3. Schema validado contra nomes, nulabilidade e tipos mapeados dos 233 campos e restrições documentadas. Sugestões opcionais de frente adicionadas ao bootstrap e campo existente, sem mudar o texto enviado ou exigir essa extensão no servidor principal. Preparação do build online 2.0.57, código 57; instalação/publicação ainda pendentes nesta revisão.
+Validação inicial real e 31 chamadas pelo endpoint HTTPS: quatro operações, concorrência idempotente, precisão decimal, credencial restrita do dispositivo, revogação e recusa de foto sem S3. Schema validado contra nomes, nulabilidade e tipos mapeados dos 233 campos e restrições documentadas. Sugestões opcionais de frente adicionadas ao bootstrap e campo existente, sem mudar o texto enviado ou exigir essa extensão no servidor principal. Autenticação própria da função ativada após confirmação explícita. Corrigida a normalização do prefixo das rotas encaminhadas pela Edge.
+
+APK online 2.0.57 instalado sobre o beta existente e validado no Nothing Phone com login, sugestões e uma ocorrência sem foto confirmada uma única vez no PostgreSQL. Nenhuma rota reverse USB ativa. O usuário informou que as frotas não apareciam; a tela manual de abastecimento tinha apenas código e não exibia a lista. Na **2.0.58**, código 58, adicionada seleção explícita de frotas ativas com código/nome nos fluxos de abastecimento e checklist, sem retirar digitação ou QR. Atualização instalada e dez opções selecionáveis verificadas nos dois fluxos pelo aparelho. Teste não enviou novos registros. Filas web/nativa e acks vazios conferidos antes de ambas as atualizações; dados e backup privado preservados. S3/câmera/QR físicos continuam pendentes de homologação nesta entrega.
 
 ## 14 de dezembro de 2026 — amostra GMAIS no Supabase beta
 
