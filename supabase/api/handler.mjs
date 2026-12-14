@@ -15,6 +15,7 @@ const rows=async(db,sql,args=[])=> (await db.query(sql,args)).rows;
 const one=async(db,sql,args=[])=> (await rows(db,sql,args))[0];
 async function insert(db,table,data){const keys=Object.keys(data);await db.query('INSERT INTO '+table+' ('+keys.map(q).join(',')+') VALUES('+keys.map((_,i)=>'$'+(i+1)).join(',')+')',keys.map(k=>data[k]));}
 const bit=value=>value===1||value===true;
+const checklistStatus=value=>({ATENÇÃO:'ATENCAO',CRÍTICO:'CRITICO'})[value]||value;
 const publicUser=row=>({id:row.UsuId,username:row.PrfLogin,name:row.PrfNome,role:row.PrfPerfil,permissions:{refuel:bit(row.PrfPermiteAbastecimento),transfer:bit(row.PrfPermiteTransferencia),checklist:bit(row.PrfPermiteChecklist),occurrence:bit(row.PrfPermiteOcorrencia)}});
 const usersSql='SELECT u.*,p.* FROM app_auth."USUARIOS" u JOIN app."USUARIOS_PERFIS" p ON p."PrfEmail"=u."UsuEmail"';
 export function passwordHash(password,salt=randomBytes(24).toString('hex')){return 'pbkdf2-sha256$310000$'+salt+'$'+pbkdf2Sync(password,salt,310000,32,'sha256').toString('hex');}
@@ -42,7 +43,7 @@ async function detail(db,r){
  if(r.EnvTipo==='checklist'){
   const c=await one(db,'SELECT c.*,f."FroCodApp" FROM app."CHECKLISTS" c JOIN app."FROTAS" f ON f."FroId"=c."FroId" WHERE c."ChkId"=$1',[id]);
   const answers=await rows(db,'SELECT * FROM app."CHECKLIST_RESPOSTAS" WHERE "ChkId"=$1 ORDER BY "CreOrdem"',[id]),resolutions=await rows(db,'SELECT * FROM app."CHECKLIST_PROVIDENCIAS" WHERE "ChkId"=$1',[id]);
-  return {...result,captured_at:c.ChkCapturadoEm,operator:c.ChkOperadorNome,fleet_code:c.FroCodApp,data:{fleet_code:c.FroCodApp,template_version:c.CmoVersao,answers:answers.map(a=>({question_id:a.CrePerguntaId,status:{ATENCAO:'ATENÇÃO',CRITICO:'CRÍTICO'}[a.CreSituacao]||a.CreSituacao,text:a.CrePerguntaTexto})),resolutions:Object.fromEntries(resolutions.map(p=>[p.CprPerguntaChave,{notes:p.CprObservacoes}]))}};
+  return {...result,captured_at:c.ChkCapturadoEm,operator:c.ChkOperadorNome,fleet_code:c.FroCodApp,data:{fleet_code:c.FroCodApp,template_version:c.CmoVersao,answers:answers.map(a=>({question_id:a.CrePerguntaId,status:a.CreSituacao,text:a.CrePerguntaTexto})),resolutions:Object.fromEntries(resolutions.map(p=>[p.CprPerguntaChave,{notes:p.CprObservacoes,operator:p.CprResponsavelNome,resolvedAt:p.CprResolvidoEm}]))}};
  }
  const m=await one(db,'SELECT m.*,f."FroCodApp" FROM app."MOVIMENTOS" m LEFT JOIN app."FROTAS" f ON f."FroId"=m."FroId" WHERE m."MovId"=$1',[id]);
  return {...result,captured_at:m.MovCapturadoEm,operator:m.MovOperadorNome,fleet_code:m.FroCodApp,removal_reason:m.MovMotivoRemocao,data:{fleet_code:m.FroCodApp,local_code:m.MovLocalCodigoApp,material_code:m.MovMaterialCodigoApp,destination_code:m.MovDestinoCodigoApp,notes:m.MovObservacoes,recorder_start:m.MovRegistradoraInicial,recorder_end:m.MovRegistradoraFinal,liters:m.MovLitrosTransferidos,has_photo:bit(m.MovTemFoto)}};
@@ -85,9 +86,9 @@ async function submit(db,body,u){
   const questions=await rows(db,'SELECT * FROM app."CHECKLIST_PERGUNTAS" WHERE "FroId"=$1 AND "CmoVersao"=$2 ORDER BY "CpeOrdem"',[f.FroId,d.template_version]);
   if(!questions.length||questions.length!==d.answers.length)fail(422,'VALIDATION_ERROR');
   const states=[];
-  for(const a of d.answers){if(!questions.some(q=>q.CpePerguntaId===a.question_id)||!['PERFEITO','ATENÇÃO','CRÍTICO'].includes(a.status))fail(422,'VALIDATION_ERROR');states.push({PERFEITO:'PERFEITO','ATENÇÃO':'ATENCAO','CRÍTICO':'CRITICO'}[a.status]);}
+  for(const a of d.answers){const status=checklistStatus(a.status);if(!questions.some(q=>q.CpePerguntaId===a.question_id)||!['PERFEITO','ATENCAO','CRITICO'].includes(status))fail(422,'VALIDATION_ERROR');states.push(status);}
   await insert(db,'app."CHECKLISTS"',{ChkId:id,FroId:f.FroId,CmoVersao:d.template_version,UsuId:u.id,ChkOperadorNome:u.name,ChkCapturadoEm:captured,ChkClassificacao:states.includes('CRITICO')?'CRITICO':states.includes('ATENCAO')?'ATENCAO':'PERFEITO',ChkRespostasInformadas:1,ChkProvidenciasInformadas:0});
-  for(let i=0;i<questions.length;i++){const question=questions[i],answer=d.answers.find(a=>a.question_id===question.CpePerguntaId);await insert(db,'app."CHECKLIST_RESPOSTAS"',{ChkId:id,CreOrdem:i,CrePerguntaId:question.CpePerguntaId,CrePerguntaTexto:question.CpeTexto,CreSituacao:{PERFEITO:'PERFEITO','ATENÇÃO':'ATENCAO','CRÍTICO':'CRITICO'}[answer.status]});}
+  for(let i=0;i<questions.length;i++){const question=questions[i],answer=d.answers.find(a=>a.question_id===question.CpePerguntaId);await insert(db,'app."CHECKLIST_RESPOSTAS"',{ChkId:id,CreOrdem:i,CrePerguntaId:question.CpePerguntaId,CrePerguntaTexto:question.CpeTexto,CreSituacao:checklistStatus(answer.status)});}
  }else{
   if(kind==='transfer'){
    const destination=text(d.destination_code,30);if(destination===d.local_code||!await one(db,'SELECT 1 FROM app."LOCAIS_MATERIAIS" WHERE "LomLocalCodigoApp"=$1 AND "LomMaterialCodigoApp"=$2',[destination,d.material_code]))fail(422,'VALIDATION_ERROR');

@@ -2,9 +2,11 @@
 
 Solicitação de 14/12/2026: Supabase e uma pequena amostra autorizada do GMAIS somente para o beta. Ver [supabase-beta.md](supabase-beta.md) para estado, escopo e limites de compatibilidade. Projeto exclusivo, cadastros privados, estrutura operacional e API HTTPS implantados; APK 2.0.58 instalado e validado no Nothing Phone sem depender do computador. O modelo SQL Server/API do Luiz é a referência obrigatória de compatibilidade; a portabilidade PostgreSQL não comprova equivalência integral com o servidor dele. As restrições históricas de não copiar dados do ERP são substituídas somente para essa amostra de testes identificada, sem alterações no ERP ou no app principal.
 
-Este checkout é o **Abençoada Beta**. Consulte [beta.md](beta.md) para iniciar a API/banco locais, compilar o APK de testes e integrar funções aprovadas no principal. A URL de produção descrita abaixo pertence à arquitetura original: neste beta ela está bloqueada. Builds locais usam explicitamente `API_V1_URL=http://127.0.0.1:4788` e `REQUIRE_HTTPS=false`; publicação exige uma API HTTPS de testes separada em `BETA_API_V1_URL`. Não há fallback para a API principal.
+Este checkout é o **Abençoada Beta**. Consulte [beta.md](beta.md) para API/banco locais, APK online e painel no GitHub Pages. Builds locais usam explicitamente `API_V1_URL=http://127.0.0.1:4788` e `REQUIRE_HTTPS=false`. O workflow do painel usa `BETA_PANEL_API_V1_URL`; a publicação automática do APK usa `BETA_API_V1_URL` e assinatura própria. Não há fallback para a API principal.
 
-Android e painel usam somente a API HTTPS `https://gmaiserp-api.gmais-sistemas.com.br`. SQL Server e S3 são acessados pelo servidor da API. O cliente nunca recebe credenciais desses serviços. Os cadastros oficiais serão fornecidos pelo GMAIS por uma interface autorizada; essa integração ainda depende da implementação do provedor.
+Na arquitetura original do principal, Android e painel usam a API HTTPS do fornecedor com SQL Server/S3 no servidor. No beta online, ambos usam a função HTTPS do projeto Supabase exclusivo, registrada em `supabase/deployment.json`; o hostname do principal está bloqueado. O cliente nunca recebe credenciais de banco/S3. A amostra GMAIS foi importada somente para testes; integração automática e S3 de testes continuam pendentes.
+
+O painel beta usa IndexedDB `abencoada-diesel-beta-web`, cache `abencoada-beta-pages-*` e tema próprios. Projetos GitHub Pages da mesma organização compartilham a origem, portanto o worker não pode remover caches de outros apps nem acessar o IndexedDB legado do principal. A alteração não migra nem apaga dados existentes desses outros painéis.
 
 ## Preparar e testar
 

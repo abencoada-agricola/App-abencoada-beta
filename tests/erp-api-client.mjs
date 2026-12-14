@@ -4,6 +4,7 @@ const user={id,name:'TESTE',username:'teste',role:'admin',permissions:{refuel:tr
 const auth={token:'synthetic',user,expires_at:'2099-12-11T12:00:00Z',password_change_required:false};
 globalThis.localStorage={getItem:()=>JSON.stringify(auth),setItem(){},removeItem(){}};
 const calls=[];
+let answerStatus='PERFEITO';
 const {config}=await import('../web/config.js');
 config.url='https://api.example.test'; // The beta deliberately has no default server.
 globalThis.fetch=async(url,options={})=>{const path=new URL(url).pathname;calls.push({path,method:options.method});let body={};
@@ -11,7 +12,7 @@ globalThis.fetch=async(url,options={})=>{const path=new URL(url).pathname;calls.
  else if(path==='/api/v1/operations')body={items:[],next_cursor:null};
  else if(path==='/api/v1/members')body={items:[user],next_cursor:null};
  else if(path==='/api/v1/operations/refuel')body={id:'refuel',kind:'refuel',captured_at:'2026-12-11T12:00:00Z',data:{fleet_code:'22',recorder_start:'100',recorder_end:'150',liters:'50',work_front:'FRENTE NORTE'}};
- else if(path==='/api/v1/operations/checklist')body={id:'checklist',kind:'checklist',data:{fleet_code:'22',template_version:1,answers:[{question_id:question,text:'PERGUNTA NA CAPTURA',status:'OK'}]}};
+ else if(path==='/api/v1/operations/checklist')body={id:'checklist',kind:'checklist',data:{fleet_code:'22',template_version:1,answers:[{question_id:question,text:'PERGUNTA NA CAPTURA',status:answerStatus}]}};
  return new Response(JSON.stringify(body),{status:200,headers:{'Content-Type':'application/json'}});
 };
 const {api}=await import('../web/api-v1-backend.js');
@@ -21,6 +22,9 @@ assert.equal(calls.length,0,'Ações oficiais não podem disparar requests nem c
 await api('session');
 let data=await api('records?id=refuel');assert.equal(data.start,'100');assert.equal(data.end,'150');assert.equal(data.work_front,'FRENTE NORTE');
 data=await api('records?id=checklist');assert.equal(data.answers[0].text,'PERGUNTA NA CAPTURA');
+assert.equal(data.grade,'PERFEITO');
+for(const [input,expected] of [['ATENCAO','ATENCAO'],['ATENÇÃO','ATENCAO'],['CRITICO','CRITICO'],['CRÍTICO','CRITICO']]){answerStatus=input;data=await api('records?id=checklist');assert.equal(data.grade,expected);assert.equal(data.answers[0].status,expected);}
+answerStatus='UNKNOWN';await assert.rejects(api('records?id=checklist'),e=>e.code==='INVALID_API_RESPONSE');answerStatus='PERFEITO';
 await api('admin');await api('admin',{method:'POST',body:JSON.stringify({action:'member-access',email:id,role:'operator',permissions:{refuel:true,transfer:false,checklist:true,occurrence:true}})});
 assert(calls.some(c=>c.path==='/api/v1/members/'+id&&c.method==='PATCH'),'Permissões locais do app continuam disponíveis.');
 assert(!calls.some(c=>c.path==='/api/v1/fleets'||c.path.endsWith('/password-reset')));

@@ -11,7 +11,13 @@ export const requestV1=client.request;
 const enc=encodeURIComponent;
 let snapshot=null,members=[];
 const readingDetails=new Map();let readingOwner=null;
-function operation(o){const d=o.data||{},readings=d.readings||{};return {...d,apiV1:true,id:o.id,submission_id:o.submission_id,kind:o.kind,state:o.state,operator:o.operator||'',fleet:d.fleet_code||o.fleet_code||'',date:d.date||o.captured_at?.slice(0,10),created_at:o.captured_at,received_at:o.received_at,liters:d.liters==null?undefined:Number(d.liters),...Object.fromEntries(Object.entries(readings).map(([k,v])=>[k,Number(v)])),capture_mode:'quick',measured_fields:d.meter_fields||{},destination:d.destination_code,recorder_liters:d.liters==null?undefined:Number(d.liters),start:d.recorder_start,end:d.recorder_end,answers:d.answers?.map(a=>({...a,id:a.question_id,text:a.text??a.question_text??snapshot?.checklistTemplates.find(t=>t.fleet===d.fleet_code&&t.version===d.template_version)?.questions.find(q=>q.id===a.question_id)?.text??'Pergunta histórica'})),resolutions:d.resolutions||{},has_photo:d.has_photo,removal_reason:o.removal_reason};}
+function operation(o){
+ const d=o.data||{},readings=d.readings||{};
+ const answers=d.answers?.map(a=>({...a,id:a.question_id,status:({ATENÇÃO:'ATENCAO',CRÍTICO:'CRITICO'})[a.status]||a.status,text:a.text??a.question_text??snapshot?.checklistTemplates.find(t=>t.fleet===d.fleet_code&&t.version===d.template_version)?.questions.find(q=>q.id===a.question_id)?.text??'Pergunta histórica'}));
+ if(o.kind==='checklist'&&(!answers?.length||answers.some(a=>!['PERFEITO','ATENCAO','CRITICO'].includes(a.status))))throw Object.assign(Error('Respostas de checklist inválidas na API.'),{code:'INVALID_API_RESPONSE'});
+ const grade=o.kind==='checklist'?(answers.some(a=>a.status==='CRITICO')?'CRITICO':answers.some(a=>a.status==='ATENCAO')?'ATENCAO':'PERFEITO'):undefined;
+ return {...d,apiV1:true,id:o.id,submission_id:o.submission_id,kind:o.kind,state:o.state,operator:o.operator||'',fleet:d.fleet_code||o.fleet_code||'',date:d.date||o.captured_at?.slice(0,10),created_at:o.captured_at,received_at:o.received_at,liters:d.liters==null?undefined:Number(d.liters),...Object.fromEntries(Object.entries(readings).map(([k,v])=>[k,Number(v)])),capture_mode:'quick',measured_fields:d.meter_fields||{},destination:d.destination_code,recorder_liters:d.liters==null?undefined:Number(d.liters),start:d.recorder_start,end:d.recorder_end,answers,grade,resolutions:d.resolutions||{},has_photo:d.has_photo,removal_reason:o.removal_reason};
+}
 async function operations(kind,state='active'){
  const rows=await client.pages('/api/v1/operations?'+new URLSearchParams({...(kind?{kind}:{}),state}));
  // Lists are summaries in v1. Fetch details before displaying quantities or photos.
