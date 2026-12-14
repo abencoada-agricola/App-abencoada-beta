@@ -1,5 +1,11 @@
 # Alterações atuais
 
+## 14 de dezembro de 2026 — beta 2.0.56
+
+A pedido do usuário, o texto da faixa do ícone passou de `beta` para `teste`. A faixa azul agora chega até o rodapé, sem margem branca inferior, e o logo original está centralizado na área branca acima dela. Composição atualizada nos ícones adaptativos Android, PNGs legados, mobile e PWA; matriz vetorial em `assets/beta/app-icon.svg`. Mantidos nome Abençoada Beta, applicationId e dados/filas da instalação existente.
+
+Versão 2.0.56, código 56. Validação: testes do app e Java, assinatura do APK e teste instrumentado em 48, 72, 192 e 384 pixels, incluindo visibilidade da faixa, borda inferior azul e alinhamento do logo. API e banco continuam no ambiente local de testes.
+
 ## 14 de dezembro de 2026 — beta 2.0.55
 
 Corrigido o ícone adaptativo Android: o bitmap com tamanho fixo em dp deixava a faixa beta pequena ou fora da área visível conforme o tamanho solicitado pelo launcher. O logo agora usa margens proporcionais e a faixa azul com letras vetoriais permanece dentro da área segura do ícone. Mantidos os PNGs de ícones não adaptativos, as filas e a identidade de instalação beta.

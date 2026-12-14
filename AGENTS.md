@@ -1,7 +1,7 @@
 ## Ambiente beta independente
 
 - Este repositório é `abencoada-agricola/App-abencoada-beta`, cópia do principal publicado em `21554835580abc9542397cbd3ba47665b7a21d91`. Trabalhar somente nesta pasta e publicar somente no remoto beta.
-- Preservar applicationId `br.com.abencoada.diesel.beta`, nome Abençoada Beta e a faixa azul `beta` do ícone. Não alterar as instalações ou filas do principal.
+- Preservar applicationId `br.com.abencoada.diesel.beta` e nome Abençoada Beta. O ícone usa faixa azul com texto `teste`, encostada no rodapé, e logo centralizada conforme ajuste de 14/12/2026. Não alterar as instalações ou filas do principal.
 - O ambiente inicial autorizado é local: `beta-local/`, SQL Server `localhost`, banco exclusivo `APP_ABENCOADA_BETA`, dados fictícios e API em loopback. Não conectar ao ERP nem ao banco/API principal para testar.
 - Segredos locais ficam em `beta-local/private/`, ignorado pelo Git. Não copiar credenciais, configurações protegidas, filas ou registros reais do principal.
 - Fotos dependem de S3 de testes; não substituir por SQL/base64 ou novas tabelas de fotos/metadados. Não afirmar que a integração já existe.

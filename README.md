@@ -2,7 +2,7 @@
 
 # App Abençoada Beta
 
-Cópia independente do app principal para testar novas funções antes da integração. Ícone com faixa azul `beta`, instalação Android própria e banco/API locais com dados fictícios. O app principal permanece preservado.
+Cópia independente do app principal para testar novas funções antes da integração. Ícone com faixa azul `teste` no rodapé, logo centralizado, instalação Android própria e banco/API locais com dados fictícios. O app principal permanece preservado.
 
 **Começar:** execute `Iniciar-Beta.ps1` e acesse [o painel beta local](http://127.0.0.1:4788). Usuário e senha em `beta-local/private/acesso.txt`, fora do Git. Veja [o guia completo](docs/beta.md).
 

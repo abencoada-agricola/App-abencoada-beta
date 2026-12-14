@@ -7,7 +7,7 @@ Criado em 14/12/2026 a partir de `abencoada-agricola/App-Abencoada`, commit `215
 - Repositório: https://github.com/abencoada-agricola/App-abencoada-beta
 - Pasta: `C:\Users\Usuario\Documents\App-abencoada-beta`.
 - Nome de instalação: **Abençoada Beta**; applicationId: `br.com.abencoada.diesel.beta`. O namespace Java original é mantido para reutilizar os componentes sem mudar o app principal.
-- Ícone original como referência, com faixa azul inferior e texto `beta`. Matriz: `assets/beta/app-icon.png`; variantes Android, favicon e PWA atualizadas. As telas e os fluxos funcionais vieram do app principal.
+- Ícone com logo original centralizado na área branca e faixa azul no rodapé com texto `teste`. Matriz: `assets/beta/app-icon.svg`, com PNG e variantes Android, favicon e PWA. As telas e os fluxos funcionais vieram do app principal.
 - App principal e beta têm instalações, sessões, permissões Android e filas próprias. Não importar a fila do principal, desinstalá-lo ou apagar seus dados.
 - API principal bloqueada em `scripts/api-v1-config.mjs`. Não existe URL de produção como fallback. Esse bloqueio do hostname conhecido é uma proteção contra erro de configuração, não uma garantia sobre um servidor arbitrário: qualquer futura URL precisa apontar para recursos efetivamente separados.
 
@@ -51,7 +51,7 @@ Fotos dependem de S3 de testes, ainda não configurado. Um envio com foto recebe
 
 ## APK e celular
 
-A versão **2.0.55** corrige a faixa azul do ícone adaptativo, validada em vários tamanhos no emulador Android. [Baixar APK beta](https://github.com/abencoada-agricola/App-abencoada-beta/releases/download/beta-local-android-2.0.55/abencoada-beta.apk). Atualize sobre a instalação beta existente; não é necessário desinstalar ou apagar dados.
+A versão **2.0.56** usa faixa azul com texto **teste**, encostada no rodapé, e logo centralizado na área branca. Validada em vários tamanhos no emulador Android. [Baixar APK beta](https://github.com/abencoada-agricola/App-abencoada-beta/releases/download/beta-local-android-2.0.56/abencoada-beta.apk). Atualize sobre a instalação beta existente; não é necessário desinstalar ou apagar dados.
 
 Execute `.\Preparar-APK-Beta.ps1` com JDK 21, Android SDK e dependências instalados. O script usa as versões de `app-version.json`, executa testes Java e gera `output/beta/abencoada-beta.apk`. `JAVA_HOME` e `ANDROID_HOME` podem ser informados antes da execução. A chave debug local permanece a mesma entre builds neste computador.
 
