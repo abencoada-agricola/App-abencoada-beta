@@ -1,5 +1,13 @@
 # Alterações atuais
 
+## 14 de dezembro de 2026 — painel beta no GitHub Pages
+
+Preparada publicação do painel em `https://abencoada-agricola.github.io/App-abencoada-beta/`, consumindo a mesma API HTTPS do Supabase usada pelo APK. Dados operacionais continuam no banco privado, carregados somente após login. Não há registros reais, senhas ou credenciais administrativas nos arquivos estáticos.
+
+Separado o controle da publicação web (`BETA_PANEL_API_V1_URL`) do pipeline Android. Como projetos da organização compartilham a origem github.io, o painel beta passa a usar IndexedDB `abencoada-diesel-beta-web`, cache `abencoada-beta-pages-*` e preferência de tema próprios. Nenhum banco/fila/cookie do principal é migrado ou apagado; o service worker só remove versões antigas do cache beta.
+
+Validação local: testes do app, resolução de imports/cache e regressão de ativação do service worker preservando caches do principal e de outros projetos. Build HTTPS preparado para a API beta. Publicação e navegação real serão conferidas após o workflow.
+
 ## 14 de dezembro de 2026 — beta online 2.0.58 no Nothing Phone
 
 Aplicadas migrations novas ao Supabase exclusivo para reproduzir a estrutura operacional documentada de 21 tabelas e 233 campos, com portabilidade explícita SQL Server/PostgreSQL. Implementado adaptador HTTP compartilhado para Edge e testes, mantendo login/Bearer, quatro comandos, recibos, permissões, auditoria, versão de checklist e histórico relacional. Credenciais do servidor fora do cliente; tabelas privadas com RLS. Snapshot autorizado do GMAIS preservado separadamente.

@@ -14,6 +14,16 @@ Validação: testes do app/Java aprovados, 31 chamadas ao endpoint HTTPS, login/
 
 ## Identidade e isolamento
 
+### Painel no GitHub Pages
+
+Endereço do painel beta: `https://abencoada-agricola.github.io/App-abencoada-beta/`. O workflow `.github/workflows/pages.yml` publica somente `dist/`, compilado com a variável de repositório `BETA_PANEL_API_V1_URL` apontando para a API HTTPS beta. Essa variável é independente da configuração de publicação do APK.
+
+O painel exige o mesmo login do beta para consultar frotas, abastecimentos, transferências, ocorrências, checklists e permissões. Os dados ficam no Supabase e não são incorporados ao site estático ou repositório. A publicação do painel não libera acesso anônimo ao banco.
+
+Armazenamento web separado: IndexedDB `abencoada-diesel-beta-web`, cache `abencoada-beta-pages-*` e tema `abencoada-beta-web-theme`. O worker usa o escopo do projeto e preserva caches do principal. Não copiar ou limpar o IndexedDB legado de outros painéis para resolver problemas de login/sincronização.
+
+### Repositório e aplicativo
+
 - Repositório: https://github.com/abencoada-agricola/App-abencoada-beta
 - Pasta: `C:\Users\Usuario\Documents\App-abencoada-beta`.
 - Nome de instalação: **Abençoada Beta**; applicationId: `br.com.abencoada.diesel.beta`. O namespace Java original é mantido para reutilizar os componentes sem mudar o app principal.
@@ -88,7 +98,7 @@ npm run test:browser
 
 `test:beta-local` exige a preparação do SQL local. Cria somente registros e usuários fictícios no banco beta; os registros permanecem como evidência de teste. `test:browser` usa sua própria API/vídeo sintéticos e requer Chrome/Playwright. Depois dos testes, execute novamente `Iniciar-Beta.ps1` para recompilar com a API local correta.
 
-O CI `Beta checks` executa os testes independentes do SQL em pushes e PRs. A publicação HTTPS de APK/site depende de `BETA_API_V1_URL`, GitHub Pages e dos segredos de assinatura próprios deste repositório; permanece bloqueada enquanto não houver essa configuração. Credenciais, variáveis, chaves e banco de produção não foram copiados.
+O CI `Beta checks` executa os testes independentes do SQL em pushes e PRs. O painel usa GitHub Pages e `BETA_PANEL_API_V1_URL`. A publicação automática de APK continua dependendo de `BETA_API_V1_URL` e dos segredos de assinatura próprios deste repositório, sem copiar as chaves do principal ou trocar a assinatura local das instalações existentes. Credenciais e banco de produção não foram copiados.
 
 Novas funções devem ficar em branches `codex/<funcao>` deste repositório e passar pelos testes e pela conferência no aparelho. Depois da aprovação, criar um PR de integração no principal ou transportar os commits funcionais selecionados. Excluir dessa integração a identidade beta, ícones beta, API/banco locais e configuração de publicação beta. Não fazer merge automático de toda a main beta no principal.
 

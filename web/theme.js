@@ -1,5 +1,5 @@
 (() => {
-  const key = 'diesel-theme';
+  const key = 'abencoada-beta-web-theme';
   let theme = 'dark';
   try {
     const saved = localStorage.getItem(key);

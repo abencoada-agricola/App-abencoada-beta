@@ -20,7 +20,7 @@ const renamed=Object.fromEntries(names.map(name=>[name,name.replace(/\.(js|css)$
 for(const name of files.filter(name=>/\.(js|html|css)$/.test(name))){
  let content=await readFile('dist/'+name,'utf8');
  for(const [from,to] of Object.entries(renamed))content=content.replaceAll('./'+from,'./'+to);
- content=content.replaceAll('diesel-pages-v1','diesel-pages-'+version);
+ content=content.replaceAll('abencoada-beta-pages-v1','abencoada-beta-pages-'+version);
  await writeFile('dist/'+name,content);
 }
 for(const [from,to] of Object.entries(renamed))await rename('dist/'+from,'dist/'+to);

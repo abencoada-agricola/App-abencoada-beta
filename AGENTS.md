@@ -6,6 +6,7 @@
 - Segredos locais ficam em `beta-local/private/`, ignorado pelo Git. Não copiar credenciais, configurações protegidas ou filas do principal. A amostra autorizada do GMAIS deve ficar somente no ambiente beta protegido, nunca no repositório público, APK, documentação ou memória. Credenciais de acesso ao ERP e chaves privilegiadas do Supabase não entram no cliente.
 - Fotos dependem de S3 de testes; não substituir por SQL/base64 ou novas tabelas de fotos/metadados. Não afirmar que a integração já existe.
 - Desde 14/12/2026, o beta online usa o projeto Supabase `fshzxkgikiheluorcubr` e a função `abencoada-beta-api`, com o mesmo transporte HTTP `/api/v1`. Compilar o APK online com `Preparar-APK-Beta.ps1 -Online`; sem a opção, o script prepara o protótipo local. Ver `docs/supabase-beta.md` e o commit fixado em `supabase/deployment.json` antes de atualizar o servidor. A amostra protegida não entra no Git/Graphify/APK; a estrutura operacional adaptada não comprova equivalência integral com o SQL Server/API do Luiz.
+- Painel beta no GitHub Pages usa `BETA_PANEL_API_V1_URL`, separada da variável de publicação Android. Preservar IndexedDB `abencoada-diesel-beta-web`, prefixo de cache `abencoada-beta-pages-` e tema próprios; outros projetos github.io compartilham a origem. Nunca apagar ou importar dados/caches do painel principal.
 - Conferir `docs/beta.md` para testes, limites, APK local e futura integração por PR/commits funcionais selecionados. Não integrar automaticamente a configuração beta no principal.
 
 ## graphify

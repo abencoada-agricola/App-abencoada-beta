@@ -21,7 +21,7 @@ function toast(message) {
 }
 async function openDB() {
   return new Promise((resolve, reject) => {
-    const r = indexedDB.open("abencoada-diesel", 1);
+    const r = indexedDB.open("abencoada-diesel-beta-web", 1);
     r.onupgradeneeded = () => {
       r.result.createObjectStore("queue", { keyPath: "id" }), r.result.createObjectStore("meta", { keyPath: "key" });
     }, r.onsuccess = () => resolve(r.result), r.onerror = () => reject(r.error);
@@ -334,7 +334,7 @@ async function install() {
 async function prepareOffline() {
   if (!("serviceWorker" in navigator)) return;
   const checkCache = async () => {
-    const cache = await caches.open("diesel-pages-v1"), required = ["./index.html", "./app.js", "./backend.js", "./config.js", "./style.css", "./theme.js", "./fuel-utils.js", "./text-case.js"];
+    const cache = await caches.open("abencoada-beta-pages-v1"), required = ["./index.html", "./app.js", "./backend.js", "./config.js", "./style.css", "./theme.js", "./fuel-utils.js", "./text-case.js"];
     return (await Promise.all(required.map((p) => cache.match(new URL(p, location.href).href)))).every(Boolean);
   };
   try {

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const source=await readFile(new URL('../web/sw.js',import.meta.url),'utf8');
+const listeners=new Map(),removed=[],available=['diesel-pages-principal','abencoada-beta-pages-old','abencoada-beta-pages-v1','another-app'];
+let claimed=false,finished;
+vm.runInNewContext(source,{URL,self:{registration:{scope:'https://abencoada-agricola.github.io/App-abencoada-beta/'},location:{origin:'https://abencoada-agricola.github.io'},clients:{claim:async()=>{claimed=true}},addEventListener:(name,fn)=>listeners.set(name,fn)},caches:{keys:async()=>available,delete:async name=>removed.push(name)}});
+listeners.get('activate')({waitUntil:value=>finished=value});await finished;
+assert.deepEqual(removed,['abencoada-beta-pages-old']);assert.ok(claimed);
+console.log('Beta panel cache upgrade preserves principal, unrelated apps and current cache.');
