@@ -1,0 +1,11 @@
+// Explicit private-sample comparison. Read-only API verification; does not revoke other sessions.
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import{createHash}from'node:crypto';
+import{connect}from'../supabase/admin/connect.mjs';import{createHandler}from'../supabase/api/handler.mjs';import{validateBootstrap}from'../web/api-v1-models.js';
+const sample=JSON.parse(await readFile(new URL('../beta-local/private/gmais-browser-fleets.json',import.meta.url),'utf8'));
+const password=(await readFile(new URL('../beta-local/private/acesso-admin.txt',import.meta.url),'utf8')).match(/Senha\s*:\s*(\S+)/i)?.[1];
+const handler=process.argv.includes('--http')?request=>fetch(request):createHandler({pool:{async connect(){const db=await connect();db.release=()=>db.end();return db;}}});
+const base='https://fshzxkgikiheluorcubr.supabase.co/functions/v1/abencoada-beta-api';let token,userId;
+async function call(path,body){const r=await handler(new Request(base+path,{method:body?'POST':'GET',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}));assert.ok(r.ok,'HTTP '+r.status);return r.json();}
+try{const auth=await call('/api/v1/auth/login',{username:'admin',password});token=auth.token;userId=auth.user.id;const catalog=await call('/api/v1/bootstrap');validateBootstrap(catalog,userId,base);assert.deepEqual(catalog.fleets.map(f=>f.code).sort(),sample.rows.map(r=>r.numero).sort());for(const r of sample.rows)assert.equal(catalog.fleets.find(f=>f.code===r.numero).model,r.modelo);
+ const db=await connect();try{const legacy=(await db.query('SELECT * FROM private."ENVIOS_RECIBOS" WHERE "UsuId"=$1 ORDER BY "EnvRecebidoEm" LIMIT 1',[userId])).rows[0];if(legacy)assert.equal((await call('/api/v1/submissions/'+legacy.EnvComandoId)).id,legacy.EnvOperacaoId);}finally{await db.end();}console.log(JSON.stringify({selectedFleets:catalog.fleets.length,browserNumbersMatch:true,modelsMatch:true,templatesConsistent:true,historicalReceiptPreserved:true}));
+}finally{if(token){const db=await connect();try{await db.query('DELETE FROM app_auth."SESSOES" WHERE "SesTokenHash"=$1 AND "UsuId"=$2',[createHash('sha256').update(token).digest('hex'),userId]);}finally{await db.end();}}}

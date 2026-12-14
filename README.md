@@ -1,10 +1,12 @@
-<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Ícone do App Abençoada" width="120" height="120">
+<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Ícone do App Abençoada Beta" width="120" height="120">
 
 # App Abençoada Beta
 
-Cópia independente do app principal para testar novas funções antes da integração. Ícone com faixa azul `teste` no rodapé, logo centralizado, instalação Android própria e banco/API locais com dados fictícios. O app principal permanece preservado.
+Cópia independente do app principal para testar novas funções antes da integração. Ícone com faixa azul `teste` no rodapé, logo centralizado e instalação Android própria. O beta online usa uma API HTTPS e um banco Supabase exclusivos, com amostra limitada autorizada do GMAIS e configurações próprias de teste.
 
-**Começar:** execute `Iniciar-Beta.ps1` e acesse [o painel beta local](http://127.0.0.1:4788). Usuário e senha em `beta-local/private/acesso.txt`, fora do Git. Veja [o guia completo](docs/beta.md).
+**[Abrir painel de controle no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/)** · **[Baixar APK beta 2.0.58](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.58)**
+
+Use o login fornecido pelo responsável pelo beta. Senhas, credenciais e dados reais da amostra não são publicados neste repositório ou incluídos no APK. Veja [o guia completo](docs/beta.md).
 
 Aplicativo para registrar **abastecimentos, transferências, ocorrências com fotos e checklists das frotas**, com painel web para gestão e consulta.
 
@@ -12,9 +14,22 @@ Funciona em **Android 8.0 (Oreo) ou superior**, em celulares e tablets. O primei
 
 ## Acessos
 
-- [Painel beta local](http://127.0.0.1:4788)
-- APK beta local: `output/beta/abencoada-beta.apk`, gerado por `Preparar-APK-Beta.ps1`.
-- [API local e diferenças do ambiente beta](docs/beta.md)
+- [Painel online no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/), com dados carregados após o login.
+- [APK beta 2.0.58](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.58), instalado separadamente do principal.
+- [Supabase, API e limites de compatibilidade](docs/supabase-beta.md).
+- Desenvolvimento local opcional: `Iniciar-Beta.ps1` e `http://127.0.0.1:4788`. Esse protótipo continua separado da configuração online.
+
+O beta online não exige computador ligado ou encaminhamento USB. Para compilar: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Preparar-APK-Beta.ps1 -Online`. Atualize sobre o beta existente, sem desinstalar ou apagar dados.
+
+## Numeração das frotas
+
+O código mostrado no app e no painel segue exatamente a coluna **“Nº”** do cadastro **Frotas** no GMAIS. A seleção atual de teste foi conferida no navegador com o filtro **Ativas**, por consulta, sem editar, inserir, excluir ou executar manutenção no ERP.
+
+- Preservar o número público como texto, incluindo eventuais zeros à esquerda; não usar posição da lista ou uma sequência nova.
+- Distinguir número público, chave de origem empresa/frota e `FroId`, que é a chave interna do banco do app.
+- O catálogo corrente contém até dez frotas consultadas. Referências e códigos anteriores continuam preservados para históricos, recibos e comandos offline já capturados; não são renumerados para aparentar correspondência.
+- Mudanças do catálogo são recebidas ao conectar e atualizar os dados do beta. A URL da API e a instalação permanecem as mesmas.
+- Modelos vêm da consulta autorizada; medidores, tipos operacionais e perguntas configurados para teste não comprovam as regras reais do ERP.
 
 ## Funções principais
 
@@ -22,7 +37,7 @@ Funciona em **Android 8.0 (Oreo) ou superior**, em celulares e tablets. O primei
 | --- | --- |
 | Abastecimento | Informa frota, local, material, frente de trabalho opcional, litros e medidores aplicáveis: KM, horas do motor e do elevador. |
 | Transferência | Registra o local atual, a leitura final da registradora e o novo local, calculando os litros desde a leitura anterior. |
-| Ocorrência | Envia uma observação ou problema, com foto opcional da câmera ou galeria. Não exige selecionar frota, local ou material. |
+| Ocorrência | Registra observação ou problema sem exigir frota, local ou material. Fotos dependem do S3 de testes, ainda pendente; não são confirmadas como enviadas enquanto essa integração não existir. |
 | Checklist | Identifica a frota e responde às perguntas configuradas, classificando cada item como perfeito, atenção ou crítico. |
 | Trabalho offline | Preserva rascunhos e registros pendentes no aparelho e tenta enviá-los novamente, evitando duplicação. |
 | Painel web | Consulta históricos, indicadores, filtros e relatórios; acompanha ocorrências e checklists; administra perguntas, providências e permissões do app. |
@@ -31,16 +46,18 @@ As funções disponíveis dependem das permissões da conta. Checklist também d
 
 ## Comunicação entre app, site e banco
 
-O beta usa **SQL Server / APP_ABENCOADA_BETA**, somente neste computador. A documentação herdada abaixo descreve a arquitetura de referência do principal. Android e site usam a mesma **API HTTPS**; o site consulta os registros recebidos do app por essa API. Celulares e navegadores não acessam o SQL diretamente.
+Android e painel usam a mesma **API HTTPS exclusiva do beta**. O painel consulta os registros recebidos do app por essa API. O banco online é PostgreSQL no Supabase; celulares e navegadores não recebem credenciais SQL ou chaves administrativas.
+
+A estrutura operacional foi adaptada do catálogo documentado do SQL Server/API do Luiz: 21 tabelas e 233 campos, com correspondência e testes próprios. Isso não comprova equivalência integral entre os motores ou com a API do principal. Cada função aprovada precisa de revisão e homologação antes da integração; scripts PostgreSQL não são migrations executáveis no SQL Server.
 
 ```mermaid
 flowchart TD
     APP["App Android"] <-->|"Rascunhos e registros offline"| FILA["Armazenamento no aparelho"]
     APP <-->|"HTTPS: login, catálogos, envios e recibos"| API["API do sistema"]
     SITE["Painel web no GitHub Pages"] <-->|"HTTPS: consultas e gestão"| API
-    API <-->|"Leituras e gravações"| SQL[("SQL Server / APP_ABENCOADA")]
-    GMAIS[("GMAIS_ABENCOADA")] -.->|"Cadastros oficiais: integração a concluir"| API
-    API -.->|"Fotos: integração a concluir"| S3["Armazenamento S3"]
+    API <-->|"Leituras e gravações no beta"| SQL[("Supabase / PostgreSQL beta")]
+    GMAIS[("GMAIS: somente consulta")] -.->|"Amostra limitada autorizada, sem sincronização automática"| SQL
+    API -.->|"Fotos: configuração pendente"| S3["S3 de testes"]
 ```
 
 

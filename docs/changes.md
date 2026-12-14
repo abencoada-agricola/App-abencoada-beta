@@ -1,5 +1,13 @@
 # Alterações atuais
 
+## 14 de dezembro de 2026 — numeração conferida no navegador GMAIS
+
+Consultada a grade oficial de Frotas, coluna Nº, com filtro Ativas. Nenhum cadastro ou manutenção do GMAIS foi alterado. A seleção de até dez frotas do beta passa a usar esses números exatos e os modelos apresentados na consulta, com empresa/filial registrados em metadados privados.
+
+Migration nova acrescenta somente a seleção administrativa do catálogo corrente. Novas referências são inseridas sem renumerar FroCodApp/FroId anteriores. O bootstrap filtra frotas e modelos de checklist pela mesma seleção; referências antigas permanecem disponíveis ao histórico e ao processamento de comandos já capturados. Os 233 campos operacionais não foram alterados. Dados da consulta e backups ficam fora do Git.
+
+Validação: simulação com rollback, reaplicação sem novas inserções, chaves/campos antigos de frota preservados e contagem/hash de abastecimentos, movimentos, checklists e recibos inalterados. API comparada com a consulta privada e recibo histórico conferido. README atualizado com painel Pages, APK online, Supabase, limitações, S3 pendente e regra da numeração. Publicação da API deve usar o commit de backend atualizado registrado no manifesto após a implantação.
+
 ## 14 de dezembro de 2026 — painel beta no GitHub Pages
 
 Publicado e validado o painel em `https://abencoada-agricola.github.io/App-abencoada-beta/`, consumindo a mesma API HTTPS do Supabase usada pelo APK. Dados operacionais continuam no banco privado, carregados somente após login. Não há registros reais, senhas ou credenciais administrativas nos arquivos estáticos.

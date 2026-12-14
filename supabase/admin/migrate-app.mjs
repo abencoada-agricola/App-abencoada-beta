@@ -8,7 +8,7 @@ try{
  const backup={project:project.ref,at:new Date().toISOString(),tables:{}};
  for(const t of tables)backup.tables[t.schemaname+'.'+t.tablename]=(await db.query('SELECT * FROM "'+t.schemaname+'"."'+t.tablename+'"')).rows;
  if(!dry)await writeFile(new URL('../../beta-local/private/before-app-'+Date.now()+'.json',import.meta.url),JSON.stringify(backup,null,2),{mode:0o600});
- const files=(await readdir(new URL('../migrations/',import.meta.url))).filter(f=>/^20261214_000[23]_.*\.sql$/.test(f)).sort(),applied=[];
+ const files=(await readdir(new URL('../migrations/',import.meta.url))).filter(f=>/^20261214_000[234]_.*\.sql$/.test(f)).sort(),applied=[];
  for(const file of files){
   const id=file.replace(/\.sql$/,''),sql=await readFile(new URL('../migrations/'+file,import.meta.url),'utf8'),sha=createHash('sha256').update(sql).digest('hex');
   const old=(await db.query('SELECT sha256 FROM beta_admin.migrations WHERE id=$1',[id])).rows[0];
