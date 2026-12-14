@@ -1,0 +1,6 @@
+project_id = "app-abencoada-beta"
+
+# Own /api/v1 sessions and restricted device credentials are verified by the handler.
+# No public database grants, Supabase SDK or privileged keys in the Android client.
+[functions.abencoada-beta-api]
+verify_jwt = false

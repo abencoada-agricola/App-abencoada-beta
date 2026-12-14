@@ -1,5 +1,23 @@
 # Alterações atuais
 
+## 14 de dezembro de 2026 — backend online do beta em preparação
+
+Aplicadas migrations novas ao Supabase exclusivo para reproduzir a estrutura operacional documentada de 21 tabelas e 233 campos, com portabilidade explícita SQL Server/PostgreSQL. Implementado adaptador HTTP compartilhado para Edge e testes, mantendo login/Bearer, quatro comandos, recibos, permissões, auditoria, versão de checklist e histórico relacional. Credenciais do servidor fora do cliente; tabelas privadas com RLS. Snapshot autorizado do GMAIS preservado separadamente.
+
+Validação inicial real: 29 chamadas API, quatro operações, concorrência idempotente, precisão decimal, credencial restrita do dispositivo, revogação e recusa de foto sem S3. Schema validado contra nomes, nulabilidade e tipos mapeados dos 233 campos e restrições documentadas. Sugestões opcionais de frente adicionadas ao bootstrap e campo existente, sem mudar o texto enviado ou exigir essa extensão no servidor principal. Preparação do build online 2.0.57, código 57; instalação/publicação ainda pendentes nesta revisão.
+
+## 14 de dezembro de 2026 — amostra GMAIS no Supabase beta
+
+Criadas seis tabelas privadas de referência no projeto exclusivo do beta e importada a amostra expressamente autorizada: 10 frotas, 6 modelos, 8 materiais descritos como combustível, 1 unidade, 2 locais de estoque e 5 registros de local de serviço cuja descrição inicia com FRENTE. Mantidas as chaves, nomes, tipos inteiros e limites de texto de origem. Indicadores não foram convertidos em regras funcionais nem foram inventados vínculos de frente/frota. Modelo, campos e limites documentados em [amostra-gmais-beta.md](padrao-gmais/amostra-gmais-beta.md).
+
+GMAIS consultado somente por SELECTs limitados, sem alteração de cadastros, saldos ou movimentos. Dados reais e backups ficam fora do Git e do APK. Migration PostgreSQL nova com transação, histórico de hash, RLS e acesso direto negado aos papéis do cliente. Validação: simulação revertida, comparação exata da amostra, reaplicação com zero inserções, referências íntegras, três papéis sem acesso e rollback preservando cadastro. Testes sintéticos de tipos, escopo, limites e chaves aprovados. API online não implantada nesta carga; o APK instalado continua local.
+
+## 14 de dezembro de 2026 — referência SQL Server para o Supabase beta
+
+Registrado o requisito do usuário de preservar o padrão do banco/API do Luiz ao implementar o backend PostgreSQL de testes. Documentados o mapeamento obrigatório de campos, tipos e chaves, as diferenças entre os motores e os critérios de validação de contratos, decimais, transações, idempotência e filas antes de integrar funções ao principal. O protótipo local simplificado não substitui o modelo SQL Server documentado.
+
+Atualizado o estado do projeto Supabase exclusivo criado, da conexão administrativa validada e da amostra limitada já autorizada. Tabelas de negócio, importação da amostra e API online continuam pendentes. A exclusão confirmada do projeto Supabase antigo não alterou o banco do Luiz. Esta revisão é documental; não executa migration, altera o APK ou comprova equivalência dos backends.
+
 ## 14 de dezembro de 2026 — validação no Nothing Phone
 
 Login, retomada da sessão após reinício sem API, preservação da fila offline e reenvio único validados no Nothing Phone A063 com Android 17 e APK 2.0.56. Cinco registros fictícios capturados pelo aparelho e confirmados no SQL beta: um abastecimento, uma transferência, um checklist e duas ocorrências sem foto. Fila web/nativa vazia ao concluir; nenhum dado do aparelho foi apagado. Câmera/QR não exercitados nesta verificação; fotos continuam dependentes de S3 de testes.

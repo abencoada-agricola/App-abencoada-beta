@@ -1,5 +1,7 @@
 # Desenvolvimento
 
+Solicitação de 14/12/2026: preparar Supabase e uma pequena amostra autorizada do GMAIS somente para o beta. Ver [supabase-beta.md](supabase-beta.md) para estado, escopo e critérios de liberação. O projeto exclusivo já foi criado, sua conexão PostgreSQL validada e a amostra importada em cadastros privados. API online e tabelas operacionais ainda não foram implantadas; o APK atual continua local. O modelo SQL Server/API do Luiz é a referência obrigatória de compatibilidade, com mapeamento explícito de tipos, chaves, campos e regras antes da implementação. As restrições históricas de não copiar dados do ERP são substituídas somente para essa amostra de testes identificada, sem alterações no ERP ou no app principal.
+
 Este checkout é o **Abençoada Beta**. Consulte [beta.md](beta.md) para iniciar a API/banco locais, compilar o APK de testes e integrar funções aprovadas no principal. A URL de produção descrita abaixo pertence à arquitetura original: neste beta ela está bloqueada. Builds locais usam explicitamente `API_V1_URL=http://127.0.0.1:4788` e `REQUIRE_HTTPS=false`; publicação exige uma API HTTPS de testes separada em `BETA_API_V1_URL`. Não há fallback para a API principal.
 
 Android e painel usam somente a API HTTPS `https://gmaiserp-api.gmais-sistemas.com.br`. SQL Server e S3 são acessados pelo servidor da API. O cliente nunca recebe credenciais desses serviços. Os cadastros oficiais serão fornecidos pelo GMAIS por uma interface autorizada; essa integração ainda depende da implementação do provedor.

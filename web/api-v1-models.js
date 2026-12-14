@@ -16,7 +16,10 @@ export function validateBootstrap(data,userId,base){
   return {...f,id:f.code,record_count:0,tank_capacity:f.tank_capacity,referenceUnavailable:true};});
  const locations=data.locations.map(l=>{if(!['local_code','material_code','local_name','material_name'].every(k=>typeof l[k]==='string')||typeof l.is_test!=='boolean'||!Number.isSafeInteger(l.version)||typeof l.simulated_meter!=='boolean')throw invalid('Local inválido.');if(l.reading!==null)decimalString(l.reading);return {...l,name:l.local_name,last_meter:l.reading===null?null:Number(l.reading),last_verified_meter:l.reading===null?null:Number(l.reading)};});
  const templates=data.checklist_templates.map(t=>{if(!data.fleets.some(f=>f.code===t.fleet_code)||!Number.isSafeInteger(t.version)||t.version<1||!Array.isArray(t.questions)||!t.questions.every(q=>uuid(q.id)&&typeof q.text==='string'))throw invalid('Modelo de checklist inválido.');unique(t.questions,q=>q.id);return {...t,fleet:t.fleet_code};});
- return {backendId:API_BACKEND,apiBase:base,user:data.user,fleets,locations,materials:data.materials.map(m=>({...m,material_code:m.code,material_name:m.name})),rules:{futureDate:data.rules.allow_future_date,matchMeter:data.rules.match_meter??true,checklistEnabled:data.rules.checklist_enabled??true},checklistTemplates:templates.sort((a,b)=>b.version-a.version),generatedAt:data.generated_at};
+ const workFronts=data.work_fronts??[];
+ if(!Array.isArray(workFronts)||workFronts.length>1000||!workFronts.every(f=>typeof f.code==='string'&&f.code.length>0&&f.code.length<=30&&typeof f.name==='string'&&f.name.length>0&&f.name.length<=120))throw invalid('Frentes de trabalho inválidas.');
+ unique(workFronts,f=>f.code);
+ return {backendId:API_BACKEND,apiBase:base,user:data.user,fleets,locations,materials:data.materials.map(m=>({...m,material_code:m.code,material_name:m.name})),workFronts,rules:{futureDate:data.rules.allow_future_date,matchMeter:data.rules.match_meter??true,checklistEnabled:data.rules.checklist_enabled??true},checklistTemplates:templates.sort((a,b)=>b.version-a.version),generatedAt:data.generated_at};
 }
 export function commandForRecord(record){
  const kind=record.kind||'refuel',data={};

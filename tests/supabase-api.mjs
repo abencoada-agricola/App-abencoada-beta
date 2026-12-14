@@ -1,0 +1,47 @@
+// Explicit online integration test; never runs in default CI or against production.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import {connect} from '../supabase/admin/connect.mjs';
+import {createHandler} from '../supabase/api/handler.mjs';
+import {validateBootstrap,assertReceipt} from '../web/api-v1-models.js';
+const handler=createHandler({pool:{async connect(){const db=await connect();db.release=()=>db.end();return db;}}});
+const access=await readFile(new URL('../beta-local/private/acesso-admin.txt',import.meta.url),'utf8'),password=access.match(/Senha\s*:\s*(\S+)/i)?.[1];
+let token;let calls=0;
+async function call(path,{method='GET',body,auth=token,status=200}={}){
+ const response=await handler(new Request('https://beta.example.test'+path,{method,headers:{...(auth?{Authorization:'Bearer '+auth}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}));
+ const value=response.status===204?null:await response.json();calls++;
+ assert.equal(response.status,status,path+' '+JSON.stringify(value?.error||{}));return value;
+}
+await call('/api/v1/bootstrap',{status:401});
+await call('/api/v1/auth/login',{method:'POST',body:{username:'admin',password:'invalid-test-password'},status:401});
+const login=await call('/api/v1/auth/login',{method:'POST',body:{username:'admin',password}});token=login.token;
+const bootstrap=await call('/api/v1/bootstrap');validateBootstrap(bootstrap,login.user.id,'https://beta.example.test');
+assert.equal(bootstrap.fleets.length,10);assert.equal(bootstrap.materials.length,8);assert.equal(bootstrap.work_fronts.length,5);
+const fleet=bootstrap.fleets[0],location=bootstrap.locations[0],destination=bootstrap.locations.find(l=>l.material_code===location.material_code&&l.local_code!==location.local_code),template=bootstrap.checklist_templates.find(t=>t.fleet_code===fleet.code);
+const command=(kind,data)=>({submission_id:randomUUID(),kind,captured_at:new Date().toISOString(),data});
+const occurrence=command('occurrence',{notes:'TESTE AUTOMATICO SUPABASE - SEM FOTO'});
+const parallel=await Promise.all([call('/api/v1/operations',{method:'POST',body:occurrence,status:201}),call('/api/v1/operations',{method:'POST',body:occurrence,status:201})]);
+assert.equal(parallel[0].id,parallel[1].id);assert.equal(parallel.filter(r=>r.duplicate).length,1);
+await call('/api/v1/operations',{method:'POST',body:{...occurrence,data:{notes:'CHANGED'}},status:409});
+const photo=command('occurrence',{notes:'FOTO NAO ENVIADA',photo:{mime:'image/jpeg',base64:'test'}});await call('/api/v1/operations',{method:'POST',body:photo,status:503});await call('/api/v1/submissions/'+photo.submission_id,{status:404});
+const meterReadings=Object.fromEntries(Object.entries(fleet.meter_fields).filter(([,enabled])=>enabled).map(([key])=>[key,'100.00000008']));
+if(fleet.meter_fields.km)meterReadings.km='100';
+const refuel=command('refuel',{fleet_code:fleet.code,date:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date()),mode:'manual',liters:'1.00000008',local_code:location.local_code,material_code:location.material_code,meter_fields:fleet.meter_fields,readings:meterReadings,work_front:bootstrap.work_fronts[0].name});
+const refuelReceipt=await call('/api/v1/operations',{method:'POST',body:refuel,status:201});assertReceipt(refuelReceipt,{command:refuel});
+const refuelDetail=await call('/api/v1/operations/'+refuelReceipt.id);assert.equal(refuelDetail.data.liters,'1.00000008');assert.equal(refuelDetail.data.work_front,refuel.data.work_front);
+await call('/api/v1/operations',{method:'POST',body:{...refuel,submission_id:randomUUID(),data:{...refuel.data,liters:'1.000000001'}},status:422});
+const start=location.reading||'0',end=(Number(start)+1).toFixed(8);
+const transfer=command('transfer',{local_code:location.local_code,material_code:location.material_code,destination_code:destination.local_code,recorder_start:start,recorder_end:end});
+const transferReceipt=await call('/api/v1/operations',{method:'POST',body:transfer,status:201});const transferDetail=await call('/api/v1/operations/'+transferReceipt.id);assert.equal(transferDetail.data.liters,'1.00000000');
+const checklist=command('checklist',{fleet_code:fleet.code,template_version:template.version,answers:template.questions.map(q=>({question_id:q.id,status:'PERFEITO'}))});
+const checklistReceipt=await call('/api/v1/operations',{method:'POST',body:checklist,status:201});await call('/api/v1/checklists/'+checklistReceipt.id+'/resolutions',{method:'POST',body:{question_id:template.questions[0].id,notes:'PROVIDENCIA FICTICIA DE TESTE'},status:204});
+assert.equal((await call('/api/v1/operations/'+checklistReceipt.id)).data.answers.length,template.questions.length);
+await call('/api/v1/operations/'+parallel[0].id+'/remove',{method:'POST',body:{reason:'TESTE DA REMOCAO LOGICA'},status:204});assert.equal((await call('/api/v1/operations/'+parallel[0].id)).state,'removed');
+await call('/api/v1/operations/'+parallel[0].id+'/restore',{method:'POST',status:204});assert.equal((await call('/api/v1/submissions/'+occurrence.submission_id)).state,'active');
+const deviceId=randomUUID(),lease=await call('/api/v1/devices',{method:'POST',body:{device_id:deviceId},status:201});assert.equal(lease.device_id,deviceId);
+await call('/api/v1/members',{auth:lease.token,status:403});await call('/api/v1/submissions/'+occurrence.submission_id,{auth:lease.token});
+const list=await call('/api/v1/operations?limit=1');assert.equal(list.items.length,1);assert.equal(typeof list.next_cursor,'string');
+await call('/api/v1/rules',{method:'PUT',body:{allow_future_date:false},status:204});
+await call('/api/v1/auth/logout',{method:'POST',status:204});await call('/api/v1/bootstrap',{status:401});await call('/api/v1/submissions/'+occurrence.submission_id,{auth:lease.token,status:401});
+console.log(JSON.stringify({integration:'Supabase beta real PostgreSQL',calls,catalog:true,fourOperations:true,exactDecimals:true,idempotentConcurrency:true,deviceRestrictions:true,revocation:true,s3QueueProtected:true}));

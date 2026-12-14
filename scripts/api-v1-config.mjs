@@ -5,6 +5,7 @@ export function apiV1Config(env=process.env){
  if(!base)throw Error('Configure API_V1_URL com a origem da API.');
  const url=new URL(base),local=['localhost','127.0.0.1','10.0.2.2','[::1]'].includes(url.hostname);
  if(url.hostname==='gmaiserp-api.gmais-sistemas.com.br')throw Error('O beta exige uma API de testes separada; a API principal está bloqueada.');
+ if(url.hostname.endsWith('.supabase.co')&&(url.hostname!=='fshzxkgikiheluorcubr.supabase.co'||url.pathname.replace(/\/$/,'')!=='/functions/v1/abencoada-beta-api'))throw Error('Use somente a API HTTPS do projeto Supabase beta autorizado.');
  if(url.username||url.password||url.search||url.hash||!['http:','https:'].includes(url.protocol)||/\/api\/v1\/?$/.test(url.pathname))throw Error('Use a URL base da API, sem credenciais, query ou /api/v1.');
  if(url.protocol!=='https:'&&!(local&&env.REQUIRE_HTTPS!=='true'))throw Error('A conexão exige HTTPS. HTTP é permitido somente em teste local.');
  if(env.REQUIRE_HTTPS==='true'&&local)throw Error('Publicação exige API HTTPS acessível aos usuários.');

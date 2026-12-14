@@ -17,6 +17,10 @@ for(const r of [record,{...record,mode:'recorder',recorderStart:100,recorderEnd:
 const frontCommand=commandForRecord({...record,workFront:' FRENTE NORTE '});assert.equal(frontCommand.data.work_front,'FRENTE NORTE');assert.equal(commandForRecord({...record,workFront:''}).data.work_front,undefined);assert.equal(freezeRecord({...record,workFront:'FRENTE SUL'},'https://example.test').command.data.work_front,'FRENTE SUL');assert.throws(()=>commandForRecord({...record,workFront:'x'.repeat(121)}));
 assert.equal(decimalString('452.00000000'),'452');assert.throws(()=>decimalString('1e3'));assert.throws(()=>decimalString('-1'));assert.throws(()=>decimalString('1.000000001'));
 const mapped=validateBootstrap(bootstrap,userId,'https://example.test');assert.equal(mapped.fleets[0].id,'TR 02/A');assert.equal(mapped.locations[0].last_meter,100);assert.equal(mapped.checklistTemplates[0].version,2);assert.equal(mapped.fleets[0].last_engine,undefined);
+assert.deepEqual(mapped.workFronts,[]);
+assert.deepEqual(validateBootstrap({...bootstrap,work_fronts:[{code:'7',name:'FRENTE FICTÍCIA'}]},userId,'https://example.test').workFronts,[{code:'7',name:'FRENTE FICTÍCIA'}]);
+assert.throws(()=>validateBootstrap({...bootstrap,work_fronts:[{code:'7',name:'x'.repeat(121)}]},userId,'https://example.test'));
+assert.throws(()=>validateBootstrap({...bootstrap,work_fronts:[{code:'7',name:'A'},{code:'7',name:'B'}]},userId,'https://example.test'));
 assert.throws(()=>validateBootstrap(bootstrap,id,'x'));assert.throws(()=>validateBootstrap({...bootstrap,fleets:[...bootstrap.fleets,...bootstrap.fleets]},userId,'x'));assert.throws(()=>validateBootstrap({...bootstrap,user:{...bootstrap.user,permissions:{}}},userId,'x'));
 assert.throws(()=>assertBackendTransition([record],{},'https://example.test'),/conexão anterior/);assert.throws(()=>assertBackendTransition([],{acks:[{id}]},'https://example.test'),/conexão anterior/);assert.throws(()=>assertBackendTransition([freezeRecord(record,'https://other.test')],{},'https://example.test'));
 assertBackendTransition([freezeRecord(record,'https://example.test')],{},'https://example.test');

@@ -1,7 +1,15 @@
+param([switch]$Online)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-$env:API_V1_URL = 'http://127.0.0.1:4788'
-$env:REQUIRE_HTTPS = 'false'
+if ($Online) {
+    $projectBeta = Get-Content supabase/project.json -Raw | ConvertFrom-Json
+    if ($projectBeta.ref -ne 'fshzxkgikiheluorcubr') { throw 'Projeto beta inesperado.' }
+    $env:API_V1_URL = $projectBeta.url + '/functions/v1/abencoada-beta-api'
+    $env:REQUIRE_HTTPS = 'true'
+} else {
+    $env:API_V1_URL = 'http://127.0.0.1:4788'
+    $env:REQUIRE_HTTPS = 'false'
+}
 $versionBeta = Get-Content app-version.json -Raw | ConvertFrom-Json
 $env:APP_BUILD_NUMBER = [string]$versionBeta.buildNumber
 & node scripts/build-mobile.mjs
@@ -17,5 +25,5 @@ try {
 } finally { Pop-Location }
 New-Item -ItemType Directory -Force output/beta | Out-Null
 Copy-Item android/app/build/outputs/apk/debug/app-debug.apk output/beta/abencoada-beta.apk
-Write-Output 'APK beta local: output/beta/abencoada-beta.apk'
-Write-Output 'Com o celular conectado por USB: adb reverse tcp:4788 tcp:4788'
+Write-Output 'APK beta: output/beta/abencoada-beta.apk'
+if ($Online) { Write-Output 'API HTTPS exclusiva do Supabase beta.' } else { Write-Output 'Com o celular conectado por USB: adb reverse tcp:4788 tcp:4788' }

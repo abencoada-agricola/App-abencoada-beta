@@ -1,6 +1,6 @@
 {
   "name": "abencoada",
-  "version": "2.0.56",
+  "version": "2.0.57",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "beta:setup": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File beta-local/setup.ps1",
     "beta:start": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File Iniciar-Beta.ps1",
     "test:beta-local": "node tests/beta-local.mjs",
-    "test:beta-browser": "node tests/beta-local-browser.mjs"
+    "test:beta-browser": "node tests/beta-local-browser.mjs",
+    "test:supabase-sample": "node tests/supabase-sample.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
@@ -26,6 +27,7 @@
     "@capacitor/cli": "^8.5.3",
     "esbuild": "^0.25.0",
     "jsqr": "^1.4.0",
+    "pg": "^8.23.1",
     "pngjs": "^7.0.0",
     "vite": "^7.0.0"
   }

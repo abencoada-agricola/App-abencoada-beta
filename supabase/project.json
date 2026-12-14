@@ -1,0 +1,10 @@
+{
+  "name": "app-abencoada-beta",
+  "ref": "fshzxkgikiheluorcubr",
+  "url": "https://fshzxkgikiheluorcubr.supabase.co",
+  "region": "sa-east-1",
+  "databaseHost": "aws-0-sa-east-1.pooler.supabase.com",
+  "databasePort": 5432,
+  "databaseUser": "postgres.fshzxkgikiheluorcubr",
+  "databaseName": "postgres"
+}
