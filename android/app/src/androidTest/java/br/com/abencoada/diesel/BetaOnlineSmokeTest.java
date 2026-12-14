@@ -46,15 +46,15 @@ public class BetaOnlineSmokeTest {
   evaluate("document.querySelector('[data-workflow=methods]').click()");waitFor("document.querySelector('#manual-method')",10);
   evaluate("document.querySelector('#manual-method').click()");waitFor("document.querySelector('#fleet-code [data-fleet-picker]')",10);
   assertEquals("11",evaluate("document.querySelector('#fleet-code [data-fleet-picker]').options.length"));
-  evaluate("(()=>{const p=document.querySelector('#fleet-code [data-fleet-picker]');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#fleet-code').requestSubmit()})()");
-  waitFor("document.querySelector('#refuel')",15);
+  evaluate("(()=>{const p=document.querySelector('#fleet-code [data-fleet-picker]');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  assertEquals("true",evaluate("document.querySelector('#fleet-code').elements.fleet.value===document.querySelector('#fleet-code [data-fleet-picker]').value"));
   evaluate("document.querySelector('[data-screen=menu]').click()");waitFor("document.querySelector('[data-screen=checklist-fleet]')",10);
   evaluate("document.querySelector('[data-screen=checklist-fleet]').click()");waitFor("document.querySelector('#checklist-fleet [data-fleet-picker]')",10);
   assertEquals("false",evaluate("document.querySelector('#checklist-fleet').hidden"));
   assertEquals("11",evaluate("document.querySelector('#checklist-fleet [data-fleet-picker]').options.length"));
-  evaluate("(()=>{const p=document.querySelector('#checklist-fleet [data-fleet-picker]');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#checklist-fleet').requestSubmit()})()");
-  waitFor("document.querySelector('#checklist-form')",15);
+  evaluate("(()=>{const p=document.querySelector('#checklist-fleet [data-fleet-picker]');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  assertEquals("true",evaluate("document.querySelector('#checklist-fleet').elements.fleet.value===document.querySelector('#checklist-fleet [data-fleet-picker]').value"));
   evaluate("document.querySelector('[data-screen=menu]').click()");
-  android.os.Bundle report=new android.os.Bundle();report.putString("beta_fleet_lists","10 catalog fleets visible and selectable in refuel and checklist; no records submitted.");instrumentation.sendStatus(0,report);
+  android.os.Bundle report=new android.os.Bundle();report.putString("beta_fleet_lists","10 catalog fleets visible; both pickers preserve the selected code. No forms submitted or drafts replaced.");instrumentation.sendStatus(0,report);
  }
 }

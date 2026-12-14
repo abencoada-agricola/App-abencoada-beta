@@ -41,6 +41,8 @@ O schema operacional recebeu a amostra por configuração explícita do beta: de
 
 Testes iniciais: 29 chamadas da API no PostgreSQL real, incluindo quatro operações, oito casas decimais, conflito de comando, duas submissões concorrentes com um único efeito, credencial restrita do aparelho, revogação, providência e remoção/restauração lógica. Fotos recusadas sem recibo enquanto o S3 não estiver configurado. Comparação do schema verificou nomes/nulabilidade de 233 campos, tipos mapeados, CHECKs/FKs de origem, sete casas e offset preservados, limite UTF-16 e código da frota imutável.
 
+Testes físicos `BetaOnlineSmokeTest` são opt-in (`-e beta_online_smoke true`). O login de teste recebe a senha somente como argumento transitório, nunca no código/APK. A inspeção das listas apenas seleciona a opção e confere o código no formulário, sem submeter ou substituir rascunhos. Uma reexecução anterior encontrou a confirmação normal de troca de frota com rascunho; ela não foi aceita e o teste foi ajustado para preservar esse estado. Reexecução final aprovada.
+
 ## Implementação prevista
 
 Preservar o contrato HTTP `/api/v1` já consumido pelo Android e pelo painel. Uma API HTTPS no projeto Supabase deverá executar autenticação, autorização, validações, persistência relacional e emissão dos recibos. O cliente não receberá senha PostgreSQL ou chave de serviço. O Supabase utiliza PostgreSQL, portanto o schema SQL Server local exige migrações novas e testes próprios; não basta trocar a URL no APK.
