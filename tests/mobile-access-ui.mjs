@@ -1,4 +1,3 @@
-import {settingsHTML,shellIcons} from '../mobile/navigation.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
@@ -15,10 +14,10 @@ const nodes=new Map();
 const element=()=>({hidden:false,disabled:false,innerHTML:'',classList:{contains(){return false},toggle(){},add(){},remove(){}},focus(){this.focused=true}});
 for(const id of ['#login-logo','#header-logo','#header-details','#header-user','#open-settings','#open-observation','#form-error','#occurrence-form [name="notes"]'])nodes.set(id,element());
 const captured=[],saved=[];
-const state={settingsReturn:null,settingsHTML,shellIcons,setAppearance:theme=>{state.document.documentElement.dataset.theme=theme},v1CanOccurrence:()=>state.session.user.role==="admin"||state.session.user.permissions.occurrence===true,configureSystemBars(){},reportDelivery(){},requestDeliveryNotifications:async()=>({enabled:false}),loginLoading:(button,loading)=>{button.disabled=loading},locked:false,localAccess:{refresh:async()=>{},requireOnline:async()=>{}},screen:'menu',context:{},fixedContext:null,contextNext:'methods',mode:'manual',draft:{},editId:null,occurrenceReturn:null,contextReturn:null,photoBusy:false,queue:[],selected:null,message:'',syncIssue:null,connected:true,busy:false,needsLogin:false,needsNetworkLogin:false,nativeConfigured:false,
+const state={v1CanOccurrence:()=>state.session.user.role==="admin"||state.session.user.permissions.occurrence===true,configureSystemBars(){},reportDelivery(){},requestDeliveryNotifications:async()=>({enabled:false}),loginLoading:(button,loading)=>{button.disabled=loading},locked:false,localAccess:{refresh:async()=>{},requireOnline:async()=>{}},screen:'menu',context:{},fixedContext:null,contextNext:'methods',mode:'manual',draft:{},editId:null,occurrenceReturn:null,contextReturn:null,photoBusy:false,queue:[],selected:null,message:'',syncIssue:null,connected:true,busy:false,needsLogin:false,needsNetworkLogin:false,nativeConfigured:false,
  session:{user:{id:'operator',name:'OPERADOR',permissions:all},fleets:[],locations:[],materials:[],rules:{checklistEnabled:true}},
  app:{...element(),scrollTop:0},logout:element(),connectionStatus:element(),
- document:{documentElement:{dataset:{theme:'light'}},body:element(),querySelector:selector=>nodes.get(selector)||null,querySelectorAll:()=>[]},
+ document:{body:element(),querySelector:selector=>nodes.get(selector)||null,querySelectorAll:()=>[]},
  navigationSvg,canUseFeature,requireFeature,accessSignature,checklistEnabled,describeSyncFailure,prepareBackgroundSync,
  esc:value=>String(value??''),num:String,decimal:()=>'',formHTML:()=>'',checklistFormHTML:()=>'',photoHTML:()=>'',statusHTML:()=>'',pendingHTML:()=>'',connectionHTML:()=>'',
  bindPending(){},bindChecklist(){},bindPhotoControls(){},updateCalculated(){},updatePanels(){},operationDependencies:()=>[],
@@ -114,12 +113,3 @@ console.log('Transfer form and new payloads omit fleet; stale values are ignored
 // Changing the home selection does not rewrite a captured command or an unrelated draft.
 nodes.set('#change-home-context',element());state.session.user.permissions=all;state.context={localCode:'1',materialCode:'9',workFront:'FRENTE A'};state.fixedContext={...state.context};state.screen='menu';state.draft={km:'500',context:{localCode:'OLD',materialCode:'9'}};state.queue=[{id:'captured',command:{data:{local_code:'1',work_front:'FRENTE A'}}}];const capturedBefore=structuredClone(state.queue),draftBefore=structuredClone(state.draft);
 state.renderFlow();assert.match(state.app.innerHTML,/aria-label="TROCAR LOCAL \/ MATERIAL \/ FRENTE/);nodes.get('#change-home-context').onclick();assert.equal(state.contextNext,'menu');assert.match(state.app.innerHTML,/SALVAR SELEÇÃO/);assert.match(state.app.innerHTML,/value="1"/);contextForm.values={localCode:'2',materialCode:'8',workFront:'FRENTE B'};await contextForm.onsubmit({preventDefault(){}});assert.equal(state.screen,'menu');assert.equal(state.context.localCode,'2');assert.equal(state.context.materialCode,'8');assert.equal(state.context.workFront,'FRENTE B');assert.deepEqual(state.queue,capturedBefore);assert.deepEqual(structuredClone(state.draft),draftBefore);console.log('Seleção inicial altera local/material/frente sem modificar a fila e o rascunho capturados.');
-
-// Settings and Home preserve active correction details, stored drafts and queued commands.
-state.session.user.permissions=all;state.screen='refuel';state.editId='captured';state.draft={fleet:'007',liters:'5,50'};state.queue=[{id:'captured',kind:'refuel'}];
-const navDraft=structuredClone(state.draft),navQueue=structuredClone(state.queue);
-await state.openShellScreen('settings');assert.equal(state.screen,'settings');assert.equal(state.editId,'captured');assert.match(state.app.innerHTML,/Configurações/);assert.match(state.app.innerHTML,/data-appearance="light"/);assert.deepEqual(structuredClone(state.draft),navDraft);assert.deepEqual(structuredClone(state.queue),navQueue);
-state.photoBusy=true;await state.openShellScreen('menu');assert.equal(state.screen,'settings');state.photoBusy=false;
-const priorSave=state.saveDraft;state.saveDraft=async()=>{throw Error('Falha de armazenamento')};await state.openShellScreen('menu');assert.equal(state.screen,'settings');state.saveDraft=priorSave;
-await state.openShellScreen('menu');assert.equal(state.screen,'menu');assert.deepEqual(structuredClone(state.draft),navDraft);assert.deepEqual(structuredClone(state.queue),navQueue);assert.equal(state.editId,null);
-console.log('Settings/Home preserve drafts, queue and correction identity; failed saves and active photo capture prevent leaving.');

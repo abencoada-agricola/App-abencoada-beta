@@ -23,8 +23,6 @@ login=false;await state.configureSystemBars();assert.equal(calls.at(-1).style,'L
 const html=await readFile('mobile/index.html','utf8'),bootstrap=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const preferences=new Map([['diesel-theme','light'],['unrelated','keep']]);const page={documentElement:{dataset:{}}};
 const bootState={document:page,localStorage:{getItem:k=>preferences.get(k),setItem:(k,v)=>preferences.set(k,v)}};
-vm.runInNewContext(bootstrap,bootState);assert.equal(page.documentElement.dataset.theme,'light');assert.equal(preferences.get('diesel-theme'),'light');
-preferences.set('abencoada-beta-mobile-theme','dark');vm.runInNewContext(bootstrap,bootState);assert.equal(page.documentElement.dataset.theme,'dark');
-preferences.set('abencoada-beta-mobile-theme','light');vm.runInNewContext(bootstrap,bootState);assert.equal(page.documentElement.dataset.theme,'light');
-preferences.set('abencoada-beta-mobile-theme','invalid');vm.runInNewContext(bootstrap,bootState);assert.equal(page.documentElement.dataset.theme,'light');assert.equal(preferences.get('unrelated'),'keep');
-console.log('Beta appearance defaults to light, restores either choice and preserves legacy/unrelated preferences.');
+vm.runInNewContext(bootstrap,bootState);assert.equal(page.documentElement.dataset.theme,'dark');assert.equal(preferences.get('diesel-theme'),'dark');
+preferences.set('diesel-theme','light');vm.runInNewContext(bootstrap,bootState);assert.equal(page.documentElement.dataset.theme,'dark');assert.equal(preferences.get('unrelated'),'keep');
+console.log('Green appearance is enforced even when an older light preference exists.');

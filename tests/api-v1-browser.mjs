@@ -72,28 +72,8 @@ try{
  await page.evaluate(()=>window.dispatchEvent(new Event('online')));await page.locator('#validate-upload').waitFor();assert.equal(await page.locator('#login').count(),0);await page.locator('[data-workflow=methods]').waitFor();
  await page.locator('#validate-upload').click();await page.locator('#return-to-app').click();await page.locator('#validate-upload').waitFor();
  await page.locator('#validate-upload').click();await page.locator('#login [name=username]').fill('teste');await page.locator('#login [name=password]').fill('senha-sintetica');await page.locator('#login button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('#connection-status')?.textContent.includes('CONECTADO'));assert.equal(await page.locator('#validate-upload').count(),0);
- // Bottom navigation and appearance use the same persisted app state and forms.
- await page.locator('#open-settings').click();await page.locator('[data-appearance=dark]').click();
- assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');assert.equal(await page.locator('[data-appearance=dark]').textContent(),'Escuro');
- await page.locator('#nav-home').click();await page.locator('[data-workflow=methods]').waitFor();
- await page.reload();await page.locator('[data-workflow=methods]').waitFor();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
- await page.locator('#open-settings').click();await page.locator('[data-appearance=light]').click();
- await page.locator('[data-screen=about]').click();assert.match(await page.locator('#app').textContent(),/BETA.*VERSÃO/s);await page.locator('#open-settings').click();
- await page.locator('[data-screen=pending]').click();assert.match(await page.locator('#app').textContent(),/Nenhum registro pendente/);await page.locator('#nav-home').click();
- for(const [width,height] of [[320,568],[360,640],[412,915],[768,1024],[740,360]]){
-  await page.setViewportSize({width,height});
-  for(const theme of ['light','dark']){
-   await page.locator('#open-settings').click();await page.locator('[data-appearance='+theme+']').click();await page.locator('#nav-home').click();await page.locator('[data-workflow=methods]').waitFor();
-   const layout=await page.evaluate(()=>{const main=document.querySelector('#app'),nav=document.querySelector('#bottom-navigation'),r=nav.getBoundingClientRect();return {horizontal:main.scrollWidth>main.clientWidth,bottom:Math.abs(r.bottom-innerHeight),navHeight:r.height,bg:getComputedStyle(document.body).backgroundColor,buttons:[...document.querySelectorAll('.menu-actions button')].map(e=>getComputedStyle(e).backgroundColor)}});
-   assert.equal(layout.buttons.length,3);assert.equal(layout.horizontal,false);assert(layout.bottom<1);assert(layout.navHeight>=64);assert.equal(layout.bg,theme==='light'?'rgb(242, 242, 247)':'rgb(25, 60, 43)');assert(layout.buttons.every(c=>c===(theme==='light'?'rgb(25, 60, 43)':'rgb(216, 232, 173)')));
-   await mkdir('output/navigation',{recursive:true});await page.screenshot({path:'output/navigation/home-'+theme+'-'+width+'x'+height+'.png'});
-  }
- }
- await page.setViewportSize({width:412,height:915});await page.locator('#open-settings').click();await page.locator('[data-appearance=light]').click();assert.equal(await page.locator('#app .back-button').count(),0);assert.equal(await page.locator('.appearance-preview').count(),0);await page.screenshot({path:'output/navigation/settings-light.png'});await page.locator('#nav-home').click();
- await page.locator('#nav-home[aria-current=page]').waitFor();assert.equal(await page.locator('header #open-observation,header #logout').count(),0);assert.equal(await page.locator('#bottom-navigation [aria-current=page]').getAttribute('id'),'nav-home');
- console.log('Barra inferior, aparências persistentes, configurações e dez combinações de tamanho/tema conferidas.');
  // Explicit sign-out still allows the same user to enter offline with the cached password.
- await page.locator('#open-settings').click();await page.locator('#logout').click();await page.evaluate(()=>Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true}));const authBeforeOffline=calls.filter(c=>c.path==='/api/v1/auth/login').length;
+ await page.locator('#logout').click();await page.evaluate(()=>Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true}));const authBeforeOffline=calls.filter(c=>c.path==='/api/v1/auth/login').length;
  await page.locator('#login [name=username]').fill('teste');await page.locator('#login [name=password]').fill('senha-sintetica');await page.locator('#login button[type=submit]').click();await page.locator('[data-workflow=methods]').waitFor();assert.equal(calls.filter(c=>c.path==='/api/v1/auth/login').length,authBeforeOffline);
  await mkdir('output/api-v1',{recursive:true});await page.screenshot({path:'output/api-v1/mobile.png',fullPage:true});
  // Actual browser process restart: CryptoKey and selection must survive disk persistence.

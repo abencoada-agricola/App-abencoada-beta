@@ -1,5 +1,9 @@
 # Alterações atuais
 
+## 17 de dezembro de 2026 — restaurar interface verde no beta 2.0.65
+
+Restaurados os arquivos de interface da 2.0.60, a pedido do usuário: somente verde, Ocorrência e Sair no cabeçalho, sem navegação inferior, configurações ou modo claro. Mantidos quadro compacto, ícone de troca, rótulos maiores, recursos e fluxos anteriores. Preferência própria de aparência fica inativa, sem excluir dados. Testes JavaScript, navegador com quatro operações sintéticas e Android aprovados. Instalação sobre o beta existente com backup privado e comparação dos dados, sem desinstalar ou limpar armazenamento. App principal e banco/API não alterados.
+
 ## 17 de dezembro de 2026 — barra inferior e aparências no beta 2.0.64
 
 Aplicado o design aprovado: tema claro #F2F2F7, quadro de contexto #DEE1DD, botões #193C2B com texto/ícones #D8E8AD; tema escuro mantém o fundo verde. Cabeçalho com logo, conta e conexão. Início, Ocorrência e Configurações ficam na barra inferior, com permissões e áreas seguras respeitadas. Configurações contém escolha compacta Claro/Escuro, conexão/envios, versão e Sair; sem botão Voltar. O controle Sair mantém a mesma função de bloqueio seguro. A preferência própria abencoada-beta-mobile-theme não altera a chave legada nem os dados operacionais. Padrão claro, seleção persistente offline. DESIGN.md registra as escolhas aprovadas.

@@ -25,7 +25,7 @@ const state={v1Client:{base},Capacitor:{isNativePlatform:()=>false},assertBacken
  load:async()=>{state.context=await read("context")||{};state.fixedContext=state.context.localCode?{...state.context}:null},render:()=>{},updatePanels:()=>{},sync:async()=>{},saveDraft:async()=>{},mirrorQueue:async()=>{},console};
 vm.createContext(state);vm.runInContext(auth,state);
 const submit=async()=>{state.login();await form.onsubmit({preventDefault(){},target:form})};
-state.login();assert.match(source,/open-settings/);
+state.login();assert.doesNotMatch(source,/open-settings/);
 await submit();assert.equal(state.screen,'menu');assert.equal(state.fixedContext,null);assert.equal(Object.keys(state.context).length,0);assert.equal(state.locked,false);assert.ok((await read('last-session')).encrypted);assert.equal(onlineCalls,1);
 await state.lockApp();assert.equal(state.locked,true);assert.equal(state.session,null);assert.equal(localAccess.key,null);
 state.navigator.onLine=false;state.fixedContext={localCode:'7',materialCode:'8'};state.context={...state.fixedContext};await submit();assert.equal(state.screen,'menu');assert.equal(state.fixedContext,null);assert.equal(state.locked,false);assert.equal(onlineCalls,1);assert.equal(state.connected,false);
