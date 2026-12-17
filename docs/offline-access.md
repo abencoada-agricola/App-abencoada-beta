@@ -20,7 +20,7 @@ O Android mantém sua fila nativa criptografada. Recibos do envio em segundo pla
 
 ## Seleção inicial da operação
 
-O menu mostra **Local de abastecimento**, **Material** e **Frente de trabalho**, com o botão **Trocar local / material / frente**. A opção aparece para quem pode abastecer ou transferir. **Salvar seleção** aplica a escolha e retorna ao menu, inclusive offline. A seleção permanece ao reabrir e nas próximas entradas da mesma conta.
+O menu mostra **Local de abastecimento**, **Material** e **Frente de trabalho**, com um ícone de troca no canto do quadro, identificado para acessibilidade como **Trocar local / material / frente**. A opção aparece para quem pode abastecer ou transferir. **Salvar seleção** aplica a escolha e retorna ao menu, inclusive offline. A seleção permanece ao reabrir e nas próximas entradas da mesma conta.
 
 A troca vale para os próximos lançamentos. Não reescreve o conteúdo dos registros já capturados, não altera seus IDs e não descarta rascunhos. A correção de uma pendência continua usando seu próprio contexto original. Checklist e ocorrência continuam independentes dessa seleção.
 

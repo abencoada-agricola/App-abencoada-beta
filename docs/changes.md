@@ -1,5 +1,11 @@
 # Alterações atuais
 
+## 17 de dezembro de 2026 — menu compacto no Android beta
+
+O menu após o login passa a mostrar local, material e frente em um quadro compacto, sem o título “Local de abastecimento”. Um ícone de troca no canto superior direito abre o mesmo formulário de seleção, com nome acessível e área de toque de 44 px. Abastecimento, transferência e checklist ficam agrupados e centralizados no espaço abaixo do quadro, com rótulos centralizados no botão e rolagem disponível em telas baixas. Mantidos logo, cores, permissões, configurações, IDs dos controles e fluxos existentes; nenhuma mudança de API, banco ou armazenamento.
+
+Validação: suíte completa de testes JavaScript aprovada, incluindo permissões, troca do contexto e preservação de rascunhos e filas. Conferência visual em navegador com dados sintéticos em 320×568, 360×640, 412×876, 768×1024 e 740×360: sem transbordamento horizontal, grupo e rótulos centralizados. Compilação Android e testes Java aprovados; APK online 2.0.59, código 59, gerado em `output/beta/abencoada-beta.apk`, com identidade e API exclusivas do beta. Atualização 2.0.59 instalada sobre a 2.0.58 no Nothing Phone A063 com a mesma assinatura, sem desinstalação. Backup privado feito antes da instalação. Os 62 arquivos de persistência estavam idênticos imediatamente antes/depois; após reabrir, a inspeção confirmou um rascunho preservado, filas web/nativa vazias e nenhum recibo nativo pendente. Nenhum novo login ou envio de operação foi realizado nesta atualização. APK publicado manualmente para manter a mesma versão e assinatura conferidas no aparelho.
+
 ## 14 de dezembro de 2026 — numeração conferida no navegador GMAIS
 
 Consultada a grade oficial de Frotas, coluna Nº, com filtro Ativas. Nenhum cadastro ou manutenção do GMAIS foi alterado. A seleção de até dez frotas do beta passa a usar esses números exatos e os modelos apresentados na consulta, com empresa/filial registrados em metadados privados.

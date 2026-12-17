@@ -423,7 +423,7 @@ function activeFeature() {
 }
 function homeContextHTML() {
   if (!canUseFeature(session,'refuel') && !canUseFeature(session,'transfer')) return '';
-  return `<section class="home-context"><h2>LOCAL DE ABASTECIMENTO</h2><dl><div><dt>LOCAL DO MATERIAL</dt><dd>${esc(context.localCode || 'NÃO SELECIONADO')}</dd></div><div><dt>MATERIAL</dt><dd>${esc(context.materialCode || 'NÃO SELECIONADO')}</dd></div><div><dt>FRENTE DE TRABALHO</dt><dd>${esc(context.workFront || 'NÃO INFORMADA')}</dd></div></dl><button class="secondary" id="change-home-context">TROCAR LOCAL / MATERIAL / FRENTE</button></section>`;
+  return `<section class="home-context" aria-label="LOCAL, MATERIAL E FRENTE"><div class="home-context-heading"><button class="context-switch" id="change-home-context" type="button" aria-label="TROCAR LOCAL / MATERIAL / FRENTE" title="TROCAR LOCAL / MATERIAL / FRENTE">${navigationSvg("pending")}</button></div><dl><div><dt>LOCAL DO MATERIAL</dt><dd>${esc(context.localCode || 'NÃO SELECIONADO')}</dd></div><div><dt>MATERIAL</dt><dd>${esc(context.materialCode || 'NÃO SELECIONADO')}</dd></div><div><dt>FRENTE DE TRABALHO</dt><dd>${esc(context.workFront || 'NÃO INFORMADA')}</dd></div></dl></section>`;
 }
 function fleetSelectionHTML() {
   const fleets = session.fleets.filter((f) => f.active).slice().sort((a, b) => a.id.localeCompare(b.id, 'pt-BR', { numeric: true }));

@@ -96,4 +96,11 @@ header #logout{grid-column:4;width:56px;min-height:56px;font-size:14px}
 .context-box{font-weight:800}
 @media(max-width:360px){header,body.home-screen header{grid-template-columns:76px minmax(0,1fr) 52px 52px;gap:6px;padding-left:20px;padding-right:10px}#header-logo{width:76px;height:50px}#header-user{font-size:12px}header #open-observation,header #logout{width:52px}.menu-actions button.primary{padding-left:30px;padding-right:18px;gap:12px}}
 
+/* Center the primary group below the context; allow scrolling on short screens. */
+.menu-screen .menu-actions{flex:1 0 auto;min-height:auto;justify-content:center;align-items:center;gap:18px;padding:24px 0}
+.menu-screen .menu-actions button.primary{width:100%;max-width:440px;min-height:72px;grid-template-columns:28px minmax(0,1fr) 28px;gap:8px;padding:18px 20px;font-size:clamp(18px,5.2vw,24px);line-height:1.3}
+.menu-screen .menu-actions .menu-icon{width:28px;height:28px;justify-self:center}
+@media(max-width:360px){.menu-screen .menu-actions button.primary{grid-template-columns:24px minmax(0,1fr) 24px;padding-inline:12px;gap:6px}.menu-screen .menu-actions .menu-icon{width:24px;height:24px}}
+@media(max-height:600px){.menu-screen .menu-actions{gap:12px;padding-block:18px}.menu-screen .menu-actions button.primary{min-height:60px;padding-block:14px}}
+
 .photo-button svg{width:28px;height:28px}

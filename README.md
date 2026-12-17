@@ -4,7 +4,7 @@
 
 Cópia independente do app principal para testar novas funções antes da integração. Ícone com faixa azul `teste` no rodapé, logo centralizado e instalação Android própria. O beta online usa uma API HTTPS e um banco Supabase exclusivos, com amostra limitada autorizada do GMAIS e configurações próprias de teste.
 
-**[Abrir painel de controle no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/)** · **[Baixar APK beta 2.0.58](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.58)**
+**[Abrir painel de controle no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/)** · **[Baixar APK beta 2.0.59](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.59)**
 
 Use o login fornecido pelo responsável pelo beta. Senhas, credenciais e dados reais da amostra não são publicados neste repositório ou incluídos no APK. Veja [o guia completo](docs/beta.md).
 
@@ -15,7 +15,7 @@ Funciona em **Android 8.0 (Oreo) ou superior**, em celulares e tablets. O primei
 ## Acessos
 
 - [Painel online no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/), com dados carregados após o login.
-- [APK beta 2.0.58](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.58), instalado separadamente do principal.
+- [APK beta 2.0.59](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.59), instalado separadamente do principal.
 - [Supabase, API e limites de compatibilidade](docs/supabase-beta.md).
 - Desenvolvimento local opcional: `Iniciar-Beta.ps1` e `http://127.0.0.1:4788`. Esse protótipo continua separado da configuração online.
 
@@ -77,7 +77,7 @@ Sem internet, o Android guarda os lançamentos. Ao reconectar, envia cada regist
 | Salvar senha | Aparece quando a API exige trocar uma senha temporária; confirma a nova senha e pede novo login. |
 | Sair | Encerra voluntariamente a retomada automática e fecha o acesso visível e volta ao login, preservando rascunhos, fila e acesso offline criptografado. |
 | Validar envio / Voltar ao aplicativo | Valida a autorização de envio com internet quando necessária, ou volta ao uso local sem encerrar a conta. |
-| Trocar local / material / frente | Na tela inicial, abre a seleção dos códigos e da frente para os próximos lançamentos. |
+| Ícone de troca no quadro de local/material/frente | Na tela inicial, abre a seleção dos códigos e da frente para os próximos lançamentos. |
 | Salvar seleção | Aplica a escolha e volta ao menu, sem alterar registros já pendentes. |
 | Abastecimento | Inicia o lançamento de combustível para uma frota. |
 | Transferência | Abre o fechamento da registradora do local atual e a indicação do novo local. |
