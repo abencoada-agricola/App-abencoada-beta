@@ -1,5 +1,9 @@
 # Alterações atuais
 
+## 17 de dezembro de 2026 — rótulos de local e material maiores no beta
+
+Aumentados somente os rótulos “Local do material” e “Material” de 10 para 12 px no quadro inicial. Mantidos os valores, o ícone de troca e os demais rótulos. Conferência em cinco tamanhos de tela, testes de versão e regressão do menu aprovados; build e testes Android aprovados. APK 2.0.60 instalado sobre o beta 2.0.59, com backup privado e 60 arquivos de persistência idênticos imediatamente antes/depois. Inspeção web/nativa aprovada após reabrir. Nenhuma alteração no aplicativo principal.
+
 ## 17 de dezembro de 2026 — menu compacto no Android beta
 
 O menu após o login passa a mostrar local, material e frente em um quadro compacto, sem o título “Local de abastecimento”. Um ícone de troca no canto superior direito abre o mesmo formulário de seleção, com nome acessível e área de toque de 44 px. Abastecimento, transferência e checklist ficam agrupados e centralizados no espaço abaixo do quadro, com rótulos centralizados no botão e rolagem disponível em telas baixas. Mantidos logo, cores, permissões, configurações, IDs dos controles e fluxos existentes; nenhuma mudança de API, banco ou armazenamento.
