@@ -4,7 +4,7 @@
 
 Cópia independente do app principal para testar novas funções antes da integração. Ícone com faixa azul `teste` no rodapé, logo centralizado e instalação Android própria. O beta online usa uma API HTTPS e um banco Supabase exclusivos, com amostra limitada autorizada do GMAIS e configurações próprias de teste.
 
-**[Abrir painel de controle no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/)** · **[Baixar APK beta 2.0.60](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.60)**
+**[Abrir painel de controle no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/)** · **[Baixar APK beta 2.0.64](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.64)**
 
 Use o login fornecido pelo responsável pelo beta. Senhas, credenciais e dados reais da amostra não são publicados neste repositório ou incluídos no APK. Veja [o guia completo](docs/beta.md).
 
@@ -15,7 +15,7 @@ Funciona em **Android 8.0 (Oreo) ou superior**, em celulares e tablets. O primei
 ## Acessos
 
 - [Painel online no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/), com dados carregados após o login.
-- [APK beta 2.0.60](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.60), instalado separadamente do principal.
+- [APK beta 2.0.64](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.64), instalado separadamente do principal.
 - [Supabase, API e limites de compatibilidade](docs/supabase-beta.md).
 - Desenvolvimento local opcional: `Iniciar-Beta.ps1` e `http://127.0.0.1:4788`. Esse protótipo continua separado da configuração online.
 
@@ -75,14 +75,16 @@ Sem internet, o Android guarda os lançamentos. Ao reconectar, envia cada regist
 | Entrar | Valida usuário e senha na API. Sem rede, permite desbloquear a conta previamente validada no aparelho. |
 | Ícone de olho | Mostra ou oculta a senha digitada. |
 | Salvar senha | Aparece quando a API exige trocar uma senha temporária; confirma a nova senha e pede novo login. |
-| Sair | Encerra voluntariamente a retomada automática e fecha o acesso visível e volta ao login, preservando rascunhos, fila e acesso offline criptografado. |
+| Sair (em Configurações) | Encerra voluntariamente a retomada automática e fecha o acesso visível e volta ao login, preservando rascunhos, fila e acesso offline criptografado. |
 | Validar envio / Voltar ao aplicativo | Valida a autorização de envio com internet quando necessária, ou volta ao uso local sem encerrar a conta. |
+| Início na barra inferior | Retorna ao menu, preservando rascunhos e pendências. |
+| Configurações na barra inferior | Escolhe Claro/Escuro, consulta conexão/envios e versão, e permite sair da conta. |
 | Ícone de troca no quadro de local/material/frente | Na tela inicial, abre a seleção dos códigos e da frente para os próximos lançamentos. |
 | Salvar seleção | Aplica a escolha e volta ao menu, sem alterar registros já pendentes. |
 | Abastecimento | Inicia o lançamento de combustível para uma frota. |
 | Transferência | Abre o fechamento da registradora do local atual e a indicação do novo local. |
 | Checklist | Abre a identificação da frota para responder ao questionário. |
-| Ocorrência no cabeçalho | Abre o formulário de observação e foto, inclusive durante outra operação. |
+| Ocorrência na barra inferior | Abre o formulário de observação e foto, inclusive durante outra operação. |
 | Continuar | Confirma os códigos solicitados naquela tela e avança. Local e material são pedidos no abastecimento e na transferência; checklist e ocorrência não exigem essa etapa. |
 | Voltar | Sai da ocorrência e retorna à tela em que ela foi aberta. |
 | Voltar ao menu | Retorna às funções principais. Rascunhos já salvos no aparelho permanecem disponíveis. |

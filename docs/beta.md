@@ -4,7 +4,7 @@ Criado em 14/12/2026 a partir de `abencoada-agricola/App-Abencoada`, commit `215
 
 ## Versão online atual
 
-O APK beta **2.0.60**, código 60, usa a API HTTPS exclusiva do Supabase. Instalado como atualização no Nothing Phone A063, sem desinstalar ou limpar dados. Não precisa da API local, computador ligado ou encaminhamento USB para se conectar. O primeiro login requer internet; filas, rascunhos e acesso offline continuam protegidos pelo app.
+O APK beta **2.0.64**, código 64, usa a API HTTPS exclusiva do Supabase. Instalado como atualização no Nothing Phone A063, sem desinstalar ou limpar dados. Não precisa da API local, computador ligado ou encaminhamento USB para se conectar. O primeiro login requer internet; filas, rascunhos e acesso offline continuam protegidos pelo app.
 
 O catálogo contém a amostra autorizada do GMAIS e configurações próprias de teste: dez frotas, oito materiais, dois locais e cinco sugestões de frente. As frotas aparecem numa seleção explícita com código/nome no abastecimento e no checklist, mantendo digitação e QR. Login administrativo configurado pelo usuário, com acesso guardado somente em `beta-local/private/acesso-admin.txt`. Nenhuma senha no APK ou nesta documentação.
 
@@ -15,6 +15,8 @@ Validação: testes do app/Java aprovados, 31 chamadas ao endpoint HTTPS, login/
 O menu da 2.0.59 tem quadro compacto sem título, ícone pequeno para troca de local/material/frente e botões principais centralizados. Atualização sobre a 2.0.58 validada no Nothing Phone A063: mesma assinatura, backup privado, 62 arquivos de persistência idênticos durante a instalação e um rascunho preservado após reabrir. Não houve desinstalação, limpeza de dados ou alteração no principal.
 
 Na 2.0.60, os rótulos “Local do material” e “Material” passam de 10 para 12 px. Atualização instalada sobre a 2.0.59, com backup privado e 60 arquivos de persistência idênticos durante a instalação.
+
+Na 2.0.64, o design aprovado oferece tema claro cinza com botões verde-escuros e tema escuro verde. A barra inferior contém Início, Ocorrência e Configurações. Configurações usa somente dois botões de aparência (Claro/Escuro), conexão/envios, versão e Sair, sem botão Voltar. A escolha fica salva somente no BETA. Atualização instalada com backup privado, arquivos de persistência idênticos durante a instalação e dados operacionais idênticos após testar os dois temas e reiniciar.
 
 ## Identidade e isolamento
 

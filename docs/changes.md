@@ -1,5 +1,11 @@
 # Alterações atuais
 
+## 17 de dezembro de 2026 — barra inferior e aparências no beta 2.0.64
+
+Aplicado o design aprovado: tema claro #F2F2F7, quadro de contexto #DEE1DD, botões #193C2B com texto/ícones #D8E8AD; tema escuro mantém o fundo verde. Cabeçalho com logo, conta e conexão. Início, Ocorrência e Configurações ficam na barra inferior, com permissões e áreas seguras respeitadas. Configurações contém escolha compacta Claro/Escuro, conexão/envios, versão e Sair; sem botão Voltar. O controle Sair mantém a mesma função de bloqueio seguro. A preferência própria abencoada-beta-mobile-theme não altera a chave legada nem os dados operacionais. Padrão claro, seleção persistente offline. DESIGN.md registra as escolhas aprovadas.
+
+Validação: suíte JavaScript e testes Android aprovados; navegador real exercitou quatro operações sintéticas, retorno após reinício offline, permissões, preservação de fila/rascunho, saída/entrada offline e dez combinações de tamanho/tema. Ajustado o teste de navegador para usar o IndexedDB exclusivo do painel beta. No Nothing Phone A063, atualização sobre a instalação existente com backup privado, sem desinstalação/limpeza: 60 arquivos de persistência idênticos antes/depois da instalação. Fila, rascunho, contexto e preferência legada idênticos após navegar, alternar os dois temas e reiniciar. Botões Claro/Escuro, ausência de Voltar nas configurações, cores e barra inferior conferidos no aparelho. Nenhum envio operacional nesse teste físico. Sem alterações de banco/API ou do app principal.
+
 ## 17 de dezembro de 2026 — rótulos de local e material maiores no beta
 
 Aumentados somente os rótulos “Local do material” e “Material” de 10 para 12 px no quadro inicial. Mantidos os valores, o ícone de troca e os demais rótulos. Conferência em cinco tamanhos de tela, testes de versão e regressão do menu aprovados; build e testes Android aprovados. APK 2.0.60 instalado sobre o beta 2.0.59, com backup privado e 60 arquivos de persistência idênticos imediatamente antes/depois. Inspeção web/nativa aprovada após reabrir. Nenhuma alteração no aplicativo principal.

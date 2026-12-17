@@ -37,7 +37,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='htt
 let browser;
 try{
  for(const file of ['scripts/build-mobile.mjs','scripts/build.mjs']){const r=spawnSync(process.execPath,[file],{env:{...process.env,APP_BACKEND:'api-v1',API_V1_URL:base,REQUIRE_HTTPS:'false'},encoding:'utf8'});assert.equal(r.status,0,r.stderr);}
- console.log('Built local fixtures at '+base);browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+ console.log('Built local fixtures at '+base);browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'msedge',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  const context=await browser.newContext({viewport:{width:412,height:915},serviceWorkers:'block',permissions:['camera']});// A deterministic video stream exercises capture/cancel/reopen without depending on a workstation camera.
  await context.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const ctx=canvas.getContext('2d');ctx.fillStyle='#246348';ctx.fillRect(0,0,640,480);return canvas.captureStream(15);};});let page=await context.newPage();page.on('pageerror',e=>pageErrors.push(e.message));
  await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
@@ -72,18 +72,38 @@ try{
  await page.evaluate(()=>window.dispatchEvent(new Event('online')));await page.locator('#validate-upload').waitFor();assert.equal(await page.locator('#login').count(),0);await page.locator('[data-workflow=methods]').waitFor();
  await page.locator('#validate-upload').click();await page.locator('#return-to-app').click();await page.locator('#validate-upload').waitFor();
  await page.locator('#validate-upload').click();await page.locator('#login [name=username]').fill('teste');await page.locator('#login [name=password]').fill('senha-sintetica');await page.locator('#login button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('#connection-status')?.textContent.includes('CONECTADO'));assert.equal(await page.locator('#validate-upload').count(),0);
+ // Bottom navigation and appearance use the same persisted app state and forms.
+ await page.locator('#open-settings').click();await page.locator('[data-appearance=dark]').click();
+ assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');assert.equal(await page.locator('[data-appearance=dark]').textContent(),'Escuro');
+ await page.locator('#nav-home').click();await page.locator('[data-workflow=methods]').waitFor();
+ await page.reload();await page.locator('[data-workflow=methods]').waitFor();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ await page.locator('#open-settings').click();await page.locator('[data-appearance=light]').click();
+ await page.locator('[data-screen=about]').click();assert.match(await page.locator('#app').textContent(),/BETA.*VERSÃO/s);await page.locator('#open-settings').click();
+ await page.locator('[data-screen=pending]').click();assert.match(await page.locator('#app').textContent(),/Nenhum registro pendente/);await page.locator('#nav-home').click();
+ for(const [width,height] of [[320,568],[360,640],[412,915],[768,1024],[740,360]]){
+  await page.setViewportSize({width,height});
+  for(const theme of ['light','dark']){
+   await page.locator('#open-settings').click();await page.locator('[data-appearance='+theme+']').click();await page.locator('#nav-home').click();await page.locator('[data-workflow=methods]').waitFor();
+   const layout=await page.evaluate(()=>{const main=document.querySelector('#app'),nav=document.querySelector('#bottom-navigation'),r=nav.getBoundingClientRect();return {horizontal:main.scrollWidth>main.clientWidth,bottom:Math.abs(r.bottom-innerHeight),navHeight:r.height,bg:getComputedStyle(document.body).backgroundColor,buttons:[...document.querySelectorAll('.menu-actions button')].map(e=>getComputedStyle(e).backgroundColor)}});
+   assert.equal(layout.buttons.length,3);assert.equal(layout.horizontal,false);assert(layout.bottom<1);assert(layout.navHeight>=64);assert.equal(layout.bg,theme==='light'?'rgb(242, 242, 247)':'rgb(25, 60, 43)');assert(layout.buttons.every(c=>c===(theme==='light'?'rgb(25, 60, 43)':'rgb(216, 232, 173)')));
+   await mkdir('output/navigation',{recursive:true});await page.screenshot({path:'output/navigation/home-'+theme+'-'+width+'x'+height+'.png'});
+  }
+ }
+ await page.setViewportSize({width:412,height:915});await page.locator('#open-settings').click();await page.locator('[data-appearance=light]').click();assert.equal(await page.locator('#app .back-button').count(),0);assert.equal(await page.locator('.appearance-preview').count(),0);await page.screenshot({path:'output/navigation/settings-light.png'});await page.locator('#nav-home').click();
+ await page.locator('#nav-home[aria-current=page]').waitFor();assert.equal(await page.locator('header #open-observation,header #logout').count(),0);assert.equal(await page.locator('#bottom-navigation [aria-current=page]').getAttribute('id'),'nav-home');
+ console.log('Barra inferior, aparências persistentes, configurações e dez combinações de tamanho/tema conferidas.');
  // Explicit sign-out still allows the same user to enter offline with the cached password.
- await page.locator('#logout').click();await page.evaluate(()=>Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true}));const authBeforeOffline=calls.filter(c=>c.path==='/api/v1/auth/login').length;
+ await page.locator('#open-settings').click();await page.locator('#logout').click();await page.evaluate(()=>Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true}));const authBeforeOffline=calls.filter(c=>c.path==='/api/v1/auth/login').length;
  await page.locator('#login [name=username]').fill('teste');await page.locator('#login [name=password]').fill('senha-sintetica');await page.locator('#login button[type=submit]').click();await page.locator('[data-workflow=methods]').waitFor();assert.equal(calls.filter(c=>c.path==='/api/v1/auth/login').length,authBeforeOffline);
  await mkdir('output/api-v1',{recursive:true});await page.screenshot({path:'output/api-v1/mobile.png',fullPage:true});
  // Actual browser process restart: CryptoKey and selection must survive disk persistence.
  const diskProfile=resolve('output/session-profiles/'+randomUUID());
- let diskContext=await chromium.launchPersistentContext(diskProfile,{channel:'chrome',headless:true,serviceWorkers:'block',viewport:{width:360,height:640}});
+ let diskContext=await chromium.launchPersistentContext(diskProfile,{channel:process.env.PLAYWRIGHT_CHANNEL||'msedge',headless:true,serviceWorkers:'block',viewport:{width:360,height:640}});
  try {
   let diskPage=await diskContext.newPage();await diskPage.goto(base+'/mobile/index.html');await diskPage.locator('#login [name=username]').fill('teste');await diskPage.locator('#login [name=password]').fill('senha-sintetica');await diskPage.locator('#login button[type=submit]').click();await diskPage.locator('[data-workflow=methods]').waitFor();
   await diskPage.locator('#change-home-context').click();await diskPage.locator('#context-form [name=localCode]').fill('0010');await diskPage.locator('#context-form [name=materialCode]').fill('20');await diskPage.locator('#context-form [name=workFront]').fill('FRENTE PERSISTIDA');await diskPage.locator('#context-form button').click();
   await diskContext.close();const beforeCold=calls.filter(c=>c.path==='/api/v1/auth/login').length;
-  diskContext=await chromium.launchPersistentContext(diskProfile,{channel:'chrome',headless:true,serviceWorkers:'block',viewport:{width:360,height:640}});
+  diskContext=await chromium.launchPersistentContext(diskProfile,{channel:process.env.PLAYWRIGHT_CHANNEL||'msedge',headless:true,serviceWorkers:'block',viewport:{width:360,height:640}});
   await diskContext.addInitScript(()=>Object.defineProperty(navigator,'onLine',{get:()=>false,configurable:true}));
   await diskContext.route('**/api/**',route=>route.abort());diskPage=await diskContext.newPage();await diskPage.goto(base+'/mobile/index.html');await diskPage.locator('[data-workflow=methods]').waitFor();assert.equal(await diskPage.locator('#login').count(),0);assert.match(await diskPage.locator('.home-context').textContent(),/0010.*20.*FRENTE PERSISTIDA/s);assert.equal(calls.filter(c=>c.path==='/api/v1/auth/login').length,beforeCold);
   await diskPage.screenshot({path:'output/api-v1/home-360.png',fullPage:true});await diskPage.setViewportSize({width:412,height:915});await diskPage.screenshot({path:'output/api-v1/home-412.png',fullPage:true});
@@ -100,10 +120,10 @@ try{
  await admin.screenshot({path:'output/api-v1/erp-settings.png',fullPage:true});
  // Upgrade protection: an old panel queue and draft survive refresh and sign-out without a POST.
  const oldPanelRecord={id:'old-panel-record',userId,submissionKey:'retired-link',fleet:'509',liters:25,createdAt:'2026-11-24T12:00:00Z'};
- await admin.evaluate(({oldPanelRecord,userId})=>new Promise(resolve=>{const req=indexedDB.open('abencoada-diesel',1);req.onsuccess=()=>{const db=req.result,tx=db.transaction(['queue','meta'],'readwrite');tx.objectStore('queue').put(oldPanelRecord);tx.objectStore('meta').put({key:userId+':draft',value:{fleet:'509',liters:'25'}});tx.oncomplete=()=>{db.close();resolve();};};}),{oldPanelRecord,userId});
+ await admin.evaluate(({oldPanelRecord,userId})=>new Promise(resolve=>{const req=indexedDB.open('abencoada-diesel-beta-web',1);req.onsuccess=()=>{const db=req.result,tx=db.transaction(['queue','meta'],'readwrite');tx.objectStore('queue').put(oldPanelRecord);tx.objectStore('meta').put({key:userId+':draft',value:{fleet:'509',liters:'25'}});tx.oncomplete=()=>{db.close();resolve();};};}),{oldPanelRecord,userId});
  const writesBefore=calls.filter(c=>c.method==='POST'&&c.path==='/api/v1/operations').length;
  await admin.reload();await admin.locator('[data-view=history]').waitFor();await admin.locator('[data-signout]').click();await admin.locator('#login-form').waitFor();
- const retained=await admin.evaluate(userId=>new Promise(resolve=>{const req=indexedDB.open('abencoada-diesel',1);req.onsuccess=()=>{const db=req.result,tx=db.transaction(['queue','meta']);const rows=tx.objectStore('queue').getAll(),draft=tx.objectStore('meta').get(userId+':draft');tx.oncomplete=()=>{resolve({rows:rows.result,draft:draft.result.value});db.close();};};}),userId);
+ const retained=await admin.evaluate(userId=>new Promise(resolve=>{const req=indexedDB.open('abencoada-diesel-beta-web',1);req.onsuccess=()=>{const db=req.result,tx=db.transaction(['queue','meta']);const rows=tx.objectStore('queue').getAll(),draft=tx.objectStore('meta').get(userId+':draft');tx.oncomplete=()=>{resolve({rows:rows.result,draft:draft.result.value});db.close();};};}),userId);
  assert.deepEqual(retained.rows,[oldPanelRecord]);assert.deepEqual(retained.draft,{fleet:'509',liters:'25'});assert.equal(calls.filter(c=>c.method==='POST'&&c.path==='/api/v1/operations').length,writesBefore);
  console.log('Painel ERP: cadastros oficiais somente consulta; QR, regras e permissões do app mantidos.');
  // Exercise the real service worker and all hashed API modules, not only browser HTTP cache.
