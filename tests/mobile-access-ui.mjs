@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {canUseFeature,requireFeature,accessSignature} from '../web/access.js';
 import {checklistEnabled} from '../mobile/checklist.js';
 import {navigationSvg} from '../web/navigation-icons.js';
-import {contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields} from '../mobile/interface.js';
+import {contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields,fleetSearchHTML,bindFleetSearch} from '../mobile/interface.js';
 import {describeSyncFailure,prepareBackgroundSync} from '../mobile/sync-errors.js';
 const source=await readFile('mobile/app.js','utf8');
 const ui=source.slice(source.indexOf('function activeFeature() {'),source.indexOf('function photoHTML() {'));
@@ -19,7 +19,7 @@ const state={v1CanOccurrence:()=>state.session.user.role==="admin"||state.sessio
  session:{user:{id:'operator',name:'OPERADOR',permissions:all},fleets:[],locations:[],materials:[],rules:{checklistEnabled:true}},
  app:{...element(),scrollTop:0},logout:element(),connectionStatus:element(),
  document:{body:element(),querySelector:selector=>nodes.get(selector)||null,querySelectorAll:()=>[]},
- navigationSvg,contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields,canUseFeature,requireFeature,accessSignature,checklistEnabled,describeSyncFailure,prepareBackgroundSync,
+ navigationSvg,contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields,fleetSearchHTML,bindFleetSearch,canUseFeature,requireFeature,accessSignature,checklistEnabled,describeSyncFailure,prepareBackgroundSync,
  esc:value=>String(value??''),num:String,decimal:()=>'',formHTML:()=>'',checklistFormHTML:()=>'',photoHTML:()=>'',statusHTML:()=>'',pendingHTML:()=>'',connectionHTML:()=>'',
  bindPending(){},bindChecklist(){},bindPhotoControls(){},updateCalculated(){},updatePanels(){},operationDependencies:()=>[],
  transferRecorderBase:()=>10000,recorderBase:()=>10000,parseNumber:Number,isPhoto:()=>false,
@@ -30,8 +30,8 @@ const state={v1CanOccurrence:()=>state.session.user.role==="admin"||state.sessio
 vm.createContext(state);vm.runInContext(ui+save,state);
 state.session.fleets=[{id:'007',name:'FROTA FICTÍCIA',active:true},{id:'008',name:'INATIVA',active:false}];
 state.session.user.permissions=all;state.screen='scan';state.renderFlow();
-assert.match(state.app.innerHTML,/data-fleet-picker/);assert.match(state.app.innerHTML,/<option value="007">007/);assert.doesNotMatch(state.app.innerHTML,/<option value="008">/);
-state.screen='checklist-fleet';state.renderFlow();assert.match(state.app.innerHTML,/data-fleet-picker/);assert.doesNotMatch(state.app.innerHTML,/<form id="checklist-fleet" hidden/);
+assert.match(state.app.innerHTML,/data-fleet-search/);assert.doesNotMatch(state.app.innerHTML,/<select/);assert.match(state.app.innerHTML,/name="fleet"/);
+state.screen='checklist-fleet';state.renderFlow();assert.match(state.app.innerHTML,/data-fleet-search/);assert.doesNotMatch(state.app.innerHTML,/<form id="checklist-fleet" hidden/);
 state.session.fleets=[];state.screen='menu';
 // Every combination of permissions renders only the enabled entry points.
 for(let bits=0;bits<16;bits++){

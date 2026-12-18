@@ -1,5 +1,13 @@
 # Alterações atuais
 
+## 18 de dezembro de 2026 — busca de frota e resumo inicial no beta 2.0.68
+
+Retirada a lista separada de seleção da frota no abastecimento e checklist. Um único campo numérico mostra sugestões dos códigos ativos conforme o prefixo digitado, usando somente o catálogo já carregado. Tocar na sugestão preenche o campo; Continuar mantém a validação e o fluxo existentes. Sem resultado, aparece aviso curto; campo vazio não abre lista. Mantidas leitura QR, permissões, códigos textuais/zeros e ausência de fotos/modelos na seleção. No início, local, material e frente ficam um abaixo do outro, com a troca circular à direita; resumo das operações permanece ao lado do retorno.
+
+Validação: testes de menus/permissões e navegador sobre HTTP sintético exercitam busca sem resultados, filtro por prefixo, preenchimento sem envio ao tocar, ausência de seletor separado nos dois fluxos e três linhas ordenadas no início. Mantidas as verificações da seleção de contexto inteira na tela e das quatro operações/offline. Sem alterações de banco, API, rascunhos, filas, recibos ou app principal.
+
+APK online 2.0.68, código 68, build e testes Android aprovados. Instalado sobre o BETA do Nothing Phone A063 com backup privado: 62 arquivos idênticos imediatamente antes/depois, inspeção web/nativa aprovada e metadados da instalação principal inalterados. Na conferência física (411×914), seleção com scrollHeight igual a clientHeight, três campos e botão visíveis com o teclado fechado; início em três linhas e sugestões reais exibidas pelo prefixo digitado. Nenhuma operação enviada nessa navegação; fila, contexto e rascunho idênticos antes/depois.
+
 ## 18 de dezembro de 2026 — seleção de contexto em uma tela no beta 2.0.67
 
 Reduzidos somente os espaços e a altura dos campos de seleção de local/material/frente. Retorno, três campos e ação principal ficam visíveis juntos com o teclado fechado; preservados fontes legíveis, nomes com reticências e área de toque de pelo menos 48 px. Espaçamento acompanha a altura disponível; em telas largas e baixas, os campos ficam lado a lado. Mantida rolagem quando necessária para teclado, mensagens, acessibilidade e pendências, sem esconder dados ou controles.

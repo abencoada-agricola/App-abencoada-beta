@@ -1,5 +1,5 @@
 // API HTTPS: preserve os identificadores e as filas offline nas atualizações.
-import { contextPanel, backButtonHTML, referenceFieldHTML, bindReferenceFields } from "./interface.js";
+import { contextPanel, backButtonHTML, referenceFieldHTML, bindReferenceFields, fleetSearchHTML, bindFleetSearch } from "./interface.js";
 import { navigationSvg } from "../web/navigation-icons.js";
 import { LocalAccess } from "./local-access.js";
 import { loginFields } from "./login-fields.js";
@@ -426,9 +426,8 @@ function homeContextHTML() {
   if (!canUseFeature(session, 'refuel') && !canUseFeature(session, 'transfer')) return '';
   return contextPanel(context, { home: true, session });
 }
-function fleetSelectionHTML() {
-  const fleets = session.fleets.filter((f) => f.active).slice().sort((a, b) => a.id.localeCompare(b.id, 'pt-BR', { numeric: true }));
-  return `<label>SELECIONAR FROTA<select data-fleet-picker aria-label="SELECIONAR FROTA"><option value="">ESCOLHER FROTA</option>${fleets.map((f) => `<option value="${esc(f.id)}">${esc(f.id)}</option>`).join("")}</select></label>${fleets.length ? "" : '<p role="status">Nenhuma frota ativa no catálogo desta conta. Conecte-se para atualizar.</p>'}`;
+function fleetSelectionHTML(value = "") {
+  return fleetSearchHTML(session.fleets, value);
 }
 function renderFlow() {
   const feature = activeFeature();
@@ -448,10 +447,10 @@ function renderFlow() {
   let content = "";
   if (screen === "context") content = `<form id="context-form">${referenceFieldHTML("localCode", "LOCAL", (contextNext === "menu" ? context.localCode : draft.context?.localCode ?? context.localCode) ?? "")}<datalist id="locations">${[...new Map((session.locations || []).map((l) => [l.local_code, l])).values()].map((l) => `<option value="${esc(l.local_code)}">${esc(l.name)}</option>`).join("")}</datalist>${referenceFieldHTML("materialCode", "MATERIAL", (contextNext === "menu" ? context.materialCode : draft.context?.materialCode ?? context.materialCode) ?? "")}<datalist id="materials">${[...new Map((session.materials || session.locations || []).map((l) => [l.material_code, l])).values()].map((l) => `<option value="${esc(l.material_code)}">${esc(l.material_name)}</option>`).join("")}</datalist>${contextNext !== "transfer" ? `<label>FRENTE<input name="workFront" type="text" maxlength="120" value="${esc((contextNext === "menu" ? context.workFront : draft.context?.workFront ?? context.workFront) ?? "")}" autocomplete="off" list="work-fronts"></label><datalist id="work-fronts">${(session.workFronts || []).map((f) => `<option value="${esc(f.name)}">${esc(f.code)}</option>`).join("")}</datalist>` : ""}<p id="context-error" class="error" role="alert"></p><button class="primary">${contextNext === "menu" ? "SALVAR" : "CONTINUAR"}</button></form>`;
   else if (screen === "menu") content = homeContextHTML() + `<div class="menu-actions">${canUseFeature(session, "refuel") ? `<button class="primary" data-workflow="methods">${navigationSvg("history", "menu-icon")}<span>ABASTECIMENTO</span></button>` : ""}${canUseFeature(session, "transfer") ? `<button class="primary" data-workflow="transfer">${navigationSvg("operations", "menu-icon")}<span>TRANSFERÊNCIA</span></button>` : ""}${canUseFeature(session, "checklist") && checklistEnabled(session) ? `<button class="primary" data-screen="checklist-fleet">${navigationSvg("checklists", "menu-icon")}<span>CHECKLIST</span></button>` : ""}${!canUseFeature(session, "refuel") && !canUseFeature(session, "transfer") && (!canUseFeature(session, "checklist") || !checklistEnabled(session)) ? "<p>USE O BOTÃO DE OCORRÊNCIA NO TOPO PARA ENVIAR UMA OBSERVAÇÃO.</p>" : ""}</div>`;
-  else if (screen === "checklist-fleet") content = `<button class="primary" id="checklist-qr" type="button">LER QR</button><button class="primary" id="checklist-manual" type="button" aria-expanded="true" aria-controls="checklist-fleet">DIGITAR FROTA</button><p class="error" id="form-error" role="alert"></p><form id="checklist-fleet">${fleetSelectionHTML()}<label>FROTA<input name="fleet" inputmode="numeric" pattern="[0-9]{1,30}" required value="${esc(draft.checklist?.fleet || "")}" list="checklist-fleets"></label><datalist id="checklist-fleets">${session.fleets.filter((f) => f.active).map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("")}</datalist><button class="primary">CONTINUAR</button></form>`;
+  else if (screen === "checklist-fleet") content = `<button class="primary" id="checklist-qr" type="button">LER QR</button><button class="primary" id="checklist-manual" type="button" aria-expanded="true" aria-controls="checklist-fleet">DIGITAR FROTA</button><p class="error" id="form-error" role="alert"></p><form id="checklist-fleet">${fleetSelectionHTML(draft.checklist?.fleet || "")}<button class="primary" type="submit">CONTINUAR</button></form>`;
   else if (screen === "checklist-form") content = checklistFormHTML();
   else if (screen === "methods") content = '<button class="primary" id="qr-method">QR CODE</button><button class="primary" id="manual-method">MANUAL</button>';
-  else if (screen === "scan") content = `${mode === "recorder" ? '<button class="primary" id="scan">ABRIR CÂMERA</button>' : ""}<form id="fleet-code">${fleetSelectionHTML()}<label>FROTA<input name="fleet" inputmode="numeric" pattern="[0-9]{1,30}" required></label><button class="secondary">CONTINUAR</button></form>`;
+  else if (screen === "scan") content = `${mode === "recorder" ? '<button class="primary" id="scan">ABRIR CÂMERA</button>' : ""}<form id="fleet-code">${fleetSelectionHTML()}<button class="secondary" type="submit">CONTINUAR</button></form>`;
   else if (screen === "refuel") content = selected ? formHTML() : "";
   else if (screen === "transfer") {
     const d = editId ? draft : draft.transfer || {}, base = transferRecorderBase(session.locations || [], queue, context.localCode, context.materialCode, editId);
@@ -462,7 +461,7 @@ function renderFlow() {
   }), document.querySelectorAll("[data-screen]").forEach((b) => b.onclick = () => {
     screen = b.dataset.screen, contextReturn = null, screen === "checklist-fleet" && !syncIssue && (message = ""), editId = null, render();
   });
-  document.querySelectorAll("[data-fleet-picker]").forEach((picker) => { picker.onchange = () => { if (picker.value) picker.closest("form").elements.fleet.value = picker.value; }; });
+  bindFleetSearch(document, session.fleets);
   const homeSelection = document.querySelector('#change-home-context');
   if (homeSelection) homeSelection.onclick = () => { contextNext = 'menu'; contextReturn = null; screen = 'context'; render(); };
   const observationButton = document.querySelector("#open-observation");
