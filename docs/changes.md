@@ -1,5 +1,13 @@
 # Alterações atuais
 
+## 18 de dezembro de 2026 — interface aprovada no beta 2.0.66
+
+Aplicado o padrão revisado em esboços: campos brancos com texto preto sem negrito, rótulos menores e diretos, frota em destaque, botão principal menor e centralizado. Caixa compacta de local/material/frente com borda grossa e SVGs locais; troca circular. Seta Voltar branca no alto à esquerda, ao lado da caixa nas operações, mantendo seu tamanho próprio. Preservados tema verde, logo, Ocorrência e Sair no cabeçalho, permissões, medidores e validações. Sem barra inferior, configurações, modo claro ou imagens de frota.
+
+Local/material mostram código e nome do catálogo já recebido, com reticências visuais quando necessário. Ao editar, o campo continua numérico; FormData e persistência conservam somente os códigos, incluindo zeros à esquerda. Não altera versão do IndexedDB, migrações, API, autenticação, filas ou recibos. Nenhuma mudança no app principal.
+
+Validação: suíte JavaScript e navegador real com servidor HTTP sintético aprovados. Exercitadas quatro operações, foto/câmera simulada, permissões, correção de contexto, reinício offline e preservação de fila/rascunho. Conferidos 320×568, 360×640, 412×915 e 740×360; códigos numéricos, nomes, cores, alinhamento e ausência de transbordamento horizontal. Build online e testes unitários Android aprovados; APK 2.0.66, código 66, pacote exclusivo do beta e mesma assinatura do APK 2.0.65. Teste físico/instalação depende do aparelho conectado e é registrado separadamente após execução.
+
 ## 17 de dezembro de 2026 — restaurar interface verde no beta 2.0.65
 
 Restaurados os arquivos de interface da 2.0.60, a pedido do usuário: somente verde, Ocorrência e Sair no cabeçalho, sem navegação inferior, configurações ou modo claro. Mantidos quadro compacto, ícone de troca, rótulos maiores, recursos e fluxos anteriores. Preferência própria de aparência fica inativa, sem excluir dados. Testes JavaScript, navegador com quatro operações sintéticas e Android aprovados. Instalação sobre o beta existente com backup privado e comparação dos dados, sem desinstalar ou limpar armazenamento. App principal e banco/API não alterados.

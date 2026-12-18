@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {canUseFeature,requireFeature,accessSignature} from '../web/access.js';
 import {checklistEnabled} from '../mobile/checklist.js';
 import {navigationSvg} from '../web/navigation-icons.js';
+import {contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields} from '../mobile/interface.js';
 import {describeSyncFailure,prepareBackgroundSync} from '../mobile/sync-errors.js';
 const source=await readFile('mobile/app.js','utf8');
 const ui=source.slice(source.indexOf('function activeFeature() {'),source.indexOf('function photoHTML() {'));
@@ -18,7 +19,7 @@ const state={v1CanOccurrence:()=>state.session.user.role==="admin"||state.sessio
  session:{user:{id:'operator',name:'OPERADOR',permissions:all},fleets:[],locations:[],materials:[],rules:{checklistEnabled:true}},
  app:{...element(),scrollTop:0},logout:element(),connectionStatus:element(),
  document:{body:element(),querySelector:selector=>nodes.get(selector)||null,querySelectorAll:()=>[]},
- navigationSvg,canUseFeature,requireFeature,accessSignature,checklistEnabled,describeSyncFailure,prepareBackgroundSync,
+ navigationSvg,contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields,canUseFeature,requireFeature,accessSignature,checklistEnabled,describeSyncFailure,prepareBackgroundSync,
  esc:value=>String(value??''),num:String,decimal:()=>'',formHTML:()=>'',checklistFormHTML:()=>'',photoHTML:()=>'',statusHTML:()=>'',pendingHTML:()=>'',connectionHTML:()=>'',
  bindPending(){},bindChecklist(){},bindPhotoControls(){},updateCalculated(){},updatePanels(){},operationDependencies:()=>[],
  transferRecorderBase:()=>10000,recorderBase:()=>10000,parseNumber:Number,isPhoto:()=>false,
@@ -38,7 +39,7 @@ for(let bits=0;bits<16;bits++){
  assert.equal(state.app.innerHTML.includes('data-workflow="methods"'),!!(bits&1));
  assert.equal(state.app.innerHTML.includes('data-workflow="transfer"'),!!(bits&2));
  assert.equal(state.app.innerHTML.includes('data-screen="checklist-fleet"'),!!(bits&4));
- assert.equal(nodes.get('#open-observation').hidden,!(bits&8));
+ assert.equal(nodes.get('#open-observation').hidden,!(bits&8));assert.equal(state.app.innerHTML.includes('id="change-home-context"'),!!(bits&3));
 }
 
 state.session.user.permissions=all;state.session.rules.checklistEnabled=false;state.renderFlow();assert.ok(!state.app.innerHTML.includes('data-screen="checklist-fleet"'));state.session.rules.checklistEnabled=true;
@@ -87,7 +88,7 @@ state.queue=[{id:'keep-original',localCode:'1',materialCode:'9',userId:'operator
 state.renderFlow();assert.equal(state.screen,'menu');assert.doesNotMatch(state.app.innerHTML,/id="context-form"/);
 state.screen='checklist-fleet';state.renderFlow();assert.equal(state.screen,'checklist-fleet');assert.doesNotMatch(state.app.innerHTML,/id="context-form"/);
 nodes.get('#open-observation').onclick();assert.equal(state.screen,'occurrence');assert.doesNotMatch(state.app.innerHTML,/id="context-form"/);state.occurrenceReturn=null;
-state.screen='menu';state.renderFlow();refuelEntry.onclick();assert.equal(state.screen,'context');assert.equal(state.contextNext,'methods');assert.match(state.app.innerHTML,/id="context-form"/);assert.match(state.app.innerHTML,/LOCAL DO MATERIAL/);assert.match(state.app.innerHTML,/name="workFront"/);assert.match(state.app.innerHTML,/data-screen="menu"/);
+state.screen='menu';state.renderFlow();refuelEntry.onclick();assert.equal(state.screen,'context');assert.equal(state.contextNext,'methods');assert.match(state.app.innerHTML,/id="context-form"/);assert.match(state.app.innerHTML,/LOCAL/);assert.match(state.app.innerHTML,/name="workFront"/);assert.match(state.app.innerHTML,/data-screen="menu"/);
 state.writeMeta=async()=>{throw Error('Storage failure')};await contextForm.onsubmit({preventDefault(){}});assert.match(contextError.textContent,/Storage failure/);assert.equal(state.screen,'context');assert.equal(state.fixedContext,null);assert.equal(contextButton.disabled,false);
 state.writeMeta=async batch=>{for(const[key,value]of Object.entries(batch))saved.push({key,value:structuredClone(value)})};await contextForm.onsubmit({preventDefault(){}});assert.equal(state.screen,'methods');assert.equal(state.fixedContext.localCode,'2');assert.equal(state.fixedContext.materialCode,'8');assert.equal(state.fixedContext.workFront,'FRENTE NORTE');assert.equal(state.draft.km,'500');assert.equal(state.draft.context,undefined);assert.deepEqual(state.queue,pendingBefore);
 state.screen='menu';state.renderFlow();transferEntry.onclick();assert.equal(state.screen,'transfer');
@@ -112,4 +113,4 @@ console.log('Transfer form and new payloads omit fleet; stale values are ignored
 
 // Changing the home selection does not rewrite a captured command or an unrelated draft.
 nodes.set('#change-home-context',element());state.session.user.permissions=all;state.context={localCode:'1',materialCode:'9',workFront:'FRENTE A'};state.fixedContext={...state.context};state.screen='menu';state.draft={km:'500',context:{localCode:'OLD',materialCode:'9'}};state.queue=[{id:'captured',command:{data:{local_code:'1',work_front:'FRENTE A'}}}];const capturedBefore=structuredClone(state.queue),draftBefore=structuredClone(state.draft);
-state.renderFlow();assert.match(state.app.innerHTML,/aria-label="TROCAR LOCAL \/ MATERIAL \/ FRENTE/);nodes.get('#change-home-context').onclick();assert.equal(state.contextNext,'menu');assert.match(state.app.innerHTML,/SALVAR SELEÇÃO/);assert.match(state.app.innerHTML,/value="1"/);contextForm.values={localCode:'2',materialCode:'8',workFront:'FRENTE B'};await contextForm.onsubmit({preventDefault(){}});assert.equal(state.screen,'menu');assert.equal(state.context.localCode,'2');assert.equal(state.context.materialCode,'8');assert.equal(state.context.workFront,'FRENTE B');assert.deepEqual(state.queue,capturedBefore);assert.deepEqual(structuredClone(state.draft),draftBefore);console.log('Seleção inicial altera local/material/frente sem modificar a fila e o rascunho capturados.');
+state.renderFlow();assert.match(state.app.innerHTML,/aria-label="TROCAR LOCAL \/ MATERIAL \/ FRENTE/);nodes.get('#change-home-context').onclick();assert.equal(state.contextNext,'menu');assert.match(state.app.innerHTML,/SALVAR/);assert.match(state.app.innerHTML,/value="1"/);contextForm.values={localCode:'2',materialCode:'8',workFront:'FRENTE B'};await contextForm.onsubmit({preventDefault(){}});assert.equal(state.screen,'menu');assert.equal(state.context.localCode,'2');assert.equal(state.context.materialCode,'8');assert.equal(state.context.workFront,'FRENTE B');assert.deepEqual(state.queue,capturedBefore);assert.deepEqual(structuredClone(state.draft),draftBefore);console.log('Seleção inicial altera local/material/frente sem modificar a fila e o rascunho capturados.');

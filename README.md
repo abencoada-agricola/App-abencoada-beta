@@ -4,7 +4,7 @@
 
 Cópia independente do app principal para testar novas funções antes da integração. Ícone com faixa azul `teste` no rodapé, logo centralizado e instalação Android própria. O beta online usa uma API HTTPS e um banco Supabase exclusivos, com amostra limitada autorizada do GMAIS e configurações próprias de teste.
 
-**[Abrir painel de controle no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/)** · **[Baixar APK beta 2.0.65](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.65)**
+**[Abrir painel de controle no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/)** · **[Baixar APK beta 2.0.66](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.66)**
 
 Use o login fornecido pelo responsável pelo beta. Senhas, credenciais e dados reais da amostra não são publicados neste repositório ou incluídos no APK. Veja [o guia completo](docs/beta.md).
 
@@ -15,7 +15,7 @@ Funciona em **Android 8.0 (Oreo) ou superior**, em celulares e tablets. O primei
 ## Acessos
 
 - [Painel online no GitHub Pages](https://abencoada-agricola.github.io/App-abencoada-beta/), com dados carregados após o login.
-- [APK beta 2.0.65](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.65), instalado separadamente do principal.
+- [APK beta 2.0.66](https://github.com/abencoada-agricola/App-abencoada-beta/releases/tag/beta-android-2.0.66), instalado separadamente do principal.
 - [Supabase, API e limites de compatibilidade](docs/supabase-beta.md).
 - Desenvolvimento local opcional: `Iniciar-Beta.ps1` e `http://127.0.0.1:4788`. Esse protótipo continua separado da configuração online.
 

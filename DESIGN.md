@@ -1,9 +1,16 @@
 # Design do App Abençoada Beta
 
-Revisado pelo usuário em 17/12/2026: restaurar o visual anterior à barra inferior.
+Interface aprovada em esboços e autorizada para implementação em 18/12/2026.
 
 - Somente tema verde, fundo #193C2B e botões verde-claros.
 - Ocorrência e Sair no cabeçalho. Sem barra inferior, tela de configurações ou opção de modo claro.
-- Preservar quadro compacto, ícone pequeno de troca e rótulos Local do material e Material com 12 px.
+- Caixa compacta de local, material e frente, com ícones SVG locais, borda de 3 px e troca circular com área de toque de 44 px.
+- Nas operações, caixa ao lado da seta Voltar: botão branco de 52 × 52 px, seta preta, bordas de 18 px. Não esticar o botão até a altura da caixa.
+- Frota em destaque com 34 px, sem foto ou nome do veículo. Rótulos curtos, centralizados e em caixa alta.
+- Campos brancos, texto preto de 24 px sem negrito e bordas de 18 px; rótulos de 22 px. Leituras anteriores aparecem como texto grande, sem caixa editável.
+- Na seleção, mostrar código e nome de local/material disponíveis no cadastro offline, com reticências quando faltar espaço. Ao editar, manter código numérico, zeros à esquerda, sugestões e validação. Persistir somente os códigos existentes.
+- Campos de código/KM abrem teclado numérico; litros e horímetros usam entrada decimal; frente mantém texto.
+- Botão principal menor, centralizado e distante do retorno, com texto SALVAR (CONTINUAR nas etapas de seleção e TRANSFERIR na transferência). Menu com espaçamento de 30 px entre ações.
+- Telas menores e teclado aberto permitem rolagem. Sem fontes, imagens de frota ou ícones carregados da internet.
 - Preservar recursos, permissões, configurações operacionais, rascunhos, filas e recibos.
 - Nunca usar vermelho. Não alterar o app principal.
