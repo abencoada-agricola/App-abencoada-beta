@@ -1,5 +1,11 @@
 # Alterações atuais
 
+## 18 de dezembro de 2026 — seleção de contexto em uma tela no beta 2.0.67
+
+Reduzidos somente os espaços e a altura dos campos de seleção de local/material/frente. Retorno, três campos e ação principal ficam visíveis juntos com o teclado fechado; preservados fontes legíveis, nomes com reticências e área de toque de pelo menos 48 px. Espaçamento acompanha a altura disponível; em telas largas e baixas, os campos ficam lado a lado. Mantida rolagem quando necessária para teclado, mensagens, acessibilidade e pendências, sem esconder dados ou controles.
+
+Validação: testes de permissões/contexto, login offline e navegador com quatro operações aprovados. O navegador verifica expressamente que a seleção não exige rolagem e que a ação está dentro da tela em 320×568, 360×640, 412×915 e 740×360. Nenhuma alteração de contratos, persistência, servidor ou app principal.
+
 ## 18 de dezembro de 2026 — interface aprovada no beta 2.0.66
 
 Aplicado o padrão revisado em esboços: campos brancos com texto preto sem negrito, rótulos menores e diretos, frota em destaque, botão principal menor e centralizado. Caixa compacta de local/material/frente com borda grossa e SVGs locais; troca circular. Seta Voltar branca no alto à esquerda, ao lado da caixa nas operações, mantendo seu tamanho próprio. Preservados tema verde, logo, Ocorrência e Sair no cabeçalho, permissões, medidores e validações. Sem barra inferior, configurações, modo claro ou imagens de frota.

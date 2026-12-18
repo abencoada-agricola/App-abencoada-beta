@@ -222,7 +222,7 @@ function passwordEye(visible) {
   return visible ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c2.5 4 5.5 6 9 6s6.5-2 9-6M5 12l-2 3m6-1-1 4m7-4 1 4m3-6 2 3"/></svg>';
 }
 function login(error = "") {
-  document.body.classList.remove("home-screen"), document.body.classList.add("login-screen"), configureSystemBars(), app.classList.remove("menu-screen"), app.scrollTop = 0, document.querySelector("#header-details").hidden = !0, document.querySelector("#header-user").textContent = "", document.querySelector("#login-logo").hidden = !1, document.querySelector("#header-logo").hidden = !0, document.querySelector("#open-observation").hidden = !0, logout.hidden = !0, connectionStatus.hidden = !0, app.innerHTML = `<form id="login">${loginFields("", passwordEye(!1))}<p id="login-error" class="error" role="alert">${esc(error)}</p><button class="primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "FINALIZANDO ENVIO…" : "ENTRAR"}</button></form>`;
+  document.body.classList.remove("home-screen"), document.body.classList.add("login-screen"), configureSystemBars(), app.classList.remove("menu-screen", "context-screen"), app.scrollTop = 0, document.querySelector("#header-details").hidden = !0, document.querySelector("#header-user").textContent = "", document.querySelector("#login-logo").hidden = !1, document.querySelector("#header-logo").hidden = !0, document.querySelector("#open-observation").hidden = !0, logout.hidden = !0, connectionStatus.hidden = !0, app.innerHTML = `<form id="login">${loginFields("", passwordEye(!1))}<p id="login-error" class="error" role="alert">${esc(error)}</p><button class="primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "FINALIZANDO ENVIO…" : "ENTRAR"}</button></form>`;
   if (session && !locked) {
     document.querySelector('#login').insertAdjacentHTML('beforeend', '<button class="secondary" id="return-to-app" type="button">VOLTAR AO APLICATIVO</button>');
     document.querySelector('#return-to-app').onclick = render;
@@ -436,6 +436,7 @@ function renderFlow() {
   const leavingLogin = document.body.classList.contains("login-screen");
   document.body.classList.remove("login-screen"), leavingLogin && configureSystemBars(), document.body.classList.toggle("home-screen", screen === "menu"), app.scrollTop = 0, document.querySelector("#login-logo").hidden = !0, document.querySelector("#header-logo").hidden = !1, document.querySelector("#header-details").hidden = !1, document.querySelector("#header-user").textContent = session.user.name;
   const observationAction = document.querySelector("#open-observation");
+  app.classList.toggle("context-screen", screen === "context");
   observationAction.hidden = !v1CanOccurrence(), observationAction.disabled = !1, logout.hidden = !1, connectionStatus.hidden = !1, connectionStatus.innerHTML = connectionHTML(), app.classList.toggle("menu-screen", screen === "menu");
   const back = screen !== "menu" ? backButtonHTML(screen === "occurrence" && occurrenceReturn) : "";
   const showContext = context.localCode && !["menu", "context", "occurrence"].includes(screen) && !screen.startsWith("checklist");

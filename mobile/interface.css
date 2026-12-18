@@ -27,9 +27,25 @@ input[name=workFront]{text-overflow:ellipsis}
 #app .liters-result{border:0;background:transparent;padding:0;text-align:center;display:flex;flex-direction:column;gap:10px;font-size:20px}
 #app .liters-result strong{font-size:32px}
 #app .queue-note{font-size:16px}
-#app #context-form{gap:38px;padding-top:24px}
-#app #context-form label{gap:16px}
-#app #context-form .primary{margin-top:44px;padding:12px 20px}
+#app #context-form{gap:clamp(12px,2.5dvh,24px);padding-top:0}
+#app #context-form label{gap:clamp(6px,1dvh,10px)}
+#app #context-form input{min-height:clamp(52px,8dvh,64px);padding:12px 20px}
+#app #context-form .primary{margin-top:clamp(8px,2dvh,16px);padding:12px 20px}
+#app.context-screen .back-row{margin-bottom:clamp(10px,2dvh,18px)}
+/* Keep the three fields and action together; scrolling remains available for
+   the keyboard, validation errors, accessibility sizing and pending records. */
+@media(max-height:600px){
+ #app.context-screen{padding-top:12px;padding-bottom:max(12px,var(--safe-bottom))}
+ #app #context-form label{font-size:20px}
+}
+@media(max-height:480px) and (min-width:600px){
+ #app.context-screen #context-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #app.context-screen #context-form label{min-width:0;font-size:18px}
+ #app.context-screen #context-form input{min-height:48px;font-size:22px;padding:10px 12px}
+ #app.context-screen #context-form .reference-display{font-size:22px;padding-inline:12px}
+ #app.context-screen #context-form .primary{grid-column:1/-1;justify-self:center;margin-top:4px;min-height:48px;padding:8px 16px}
+ #app.context-screen #context-error{grid-column:1/-1}
+}
 .reference-field{display:block;position:relative;width:100%;min-width:0}
 .reference-display{
  display:none;position:absolute;inset:0;align-content:center;overflow:hidden;white-space:nowrap;

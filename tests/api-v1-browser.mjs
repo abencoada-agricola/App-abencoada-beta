@@ -60,6 +60,8 @@ try{
   await page.setViewportSize(viewport);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.equal(await page.locator('#context-form input[name=localCode]').evaluate(i=>getComputedStyle(i).fontWeight),'400');
   assert.equal(await page.locator('#context-form input[name=materialCode]').evaluate(i=>getComputedStyle(i).backgroundColor),'rgb(255, 255, 255)');
+  const fit=await page.locator('#app').evaluate(app=>{const form=app.querySelector('#context-form'),action=form.querySelector('button.primary'),bounds=app.getBoundingClientRect();return {fits:action.getBoundingClientRect().bottom<=bounds.bottom-8,fields:[...form.querySelectorAll('input')].every(input=>input.getBoundingClientRect().height>=48),noScroll:app.scrollHeight<=app.clientHeight+1};});
+  assert.equal(fit.fits,true,`Ação fora da tela em ${viewport.width}×${viewport.height}`);assert.equal(fit.fields,true);assert.equal(fit.noScroll,true,`Seleção exige rolagem em ${viewport.width}×${viewport.height}`);
  }
  await page.setViewportSize({width:412,height:915});await mkdir('output/work-front',{recursive:true});await page.screenshot({path:'output/work-front/selecao.png',fullPage:true});await page.locator('#context-form button').click();await page.locator('#edit-context').click();assert.equal(await page.locator('#context-form [name=workFront]').inputValue(),'FRENTE NORTE');await page.locator('#context-form button').click();await page.locator('#manual-method').click();await page.locator('#fleet-code [name=fleet]').fill('509');await page.locator('#fleet-code button').click();
  assert.match(await page.locator('#refuel').textContent(),/SEM LEITURA ANTERIOR/);
