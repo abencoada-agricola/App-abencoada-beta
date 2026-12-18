@@ -1,5 +1,15 @@
 # Alterações atuais
 
+## 18 de dezembro de 2026 — caixa dinâmica no beta 2.0.69
+
+Aplicada a caixa inicial aprovada: local/material/frente alinhados à esquerda e troca circular à direita quando não há avisos; pendências, envio em andamento, revisão, validação e falha de atualização mostram SVG e texto centralizados, sem o controle de troca. Borda dourada e altura mínima de 144 px mantêm a posição das ações. Tocar no aviso abre os detalhes preservados da fila (com Fechar detalhes), a validação da conta ou a atualização. No início, detalhes ficam recolhidos até esse toque, sem duplicar o aviso ou deslocar os botões principais. A seleção de contexto continua acessível nas operações enquanto o resumo exibe um aviso.
+
+A apresentação deriva da fila e dos estados reais já existentes. Não altera registros, tentativas, IDs, recibos, protocolo, banco, credenciais, configurações nem a regra de confirmação de recebimento. Resposta perdida continua pendente até a conciliação do recibo; voltar a exibir contexto não depende de temporizador. Atualização do painel acompanha mudanças durante sincronização e conectividade, sem trocar a tela ou recriar formulários abertos.
+
+Validação: suíte JavaScript, testes de estados e navegador sobre HTTP sintético aprovados. Exercitados perda de resposta após aceite, pendência offline/reinício, envio em andamento, recusa 422/revisão, acesso aos detalhes sem modificar o comando, retomada da conta e restauração do resumo após confirmação. Avisos centralizados sem transbordamento em três larguras. Testes existentes das quatro operações, permissões, seleção compacta e preservação de filas/rascunhos mantidos. App principal e servidor sem alterações.
+
+Build online e testes Android aprovados. APK 2.0.69, código 69, instalado sobre o BETA no Nothing Phone A063 com backup privado e 62 arquivos de persistência idênticos imediatamente antes/depois. Inspeção web/nativa de filas e rascunhos aprovada; metadados da instalação principal inalterados. Cenários de aviso foram exercitados no servidor HTTP sintético, sem criar operações de teste no aparelho.
+
 ## 18 de dezembro de 2026 — busca de frota e resumo inicial no beta 2.0.68
 
 Retirada a lista separada de seleção da frota no abastecimento e checklist. Um único campo numérico mostra sugestões dos códigos ativos conforme o prefixo digitado, usando somente o catálogo já carregado. Tocar na sugestão preenche o campo; Continuar mantém a validação e o fluxo existentes. Sem resultado, aparece aviso curto; campo vazio não abre lista. Mantidas leitura QR, permissões, códigos textuais/zeros e ausência de fotos/modelos na seleção. No início, local, material e frente ficam um abaixo do outro, com a troca circular à direita; resumo das operações permanece ao lado do retorno.

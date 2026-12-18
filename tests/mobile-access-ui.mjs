@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {canUseFeature,requireFeature,accessSignature} from '../web/access.js';
 import {checklistEnabled} from '../mobile/checklist.js';
 import {navigationSvg} from '../web/navigation-icons.js';
-import {contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields,fleetSearchHTML,bindFleetSearch} from '../mobile/interface.js';
+import {contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields,fleetSearchHTML,bindFleetSearch,homeNoticeState,homeNoticeHTML} from '../mobile/interface.js';
 import {describeSyncFailure,prepareBackgroundSync} from '../mobile/sync-errors.js';
 const source=await readFile('mobile/app.js','utf8');
 const ui=source.slice(source.indexOf('function activeFeature() {'),source.indexOf('function photoHTML() {'));
@@ -19,7 +19,7 @@ const state={v1CanOccurrence:()=>state.session.user.role==="admin"||state.sessio
  session:{user:{id:'operator',name:'OPERADOR',permissions:all},fleets:[],locations:[],materials:[],rules:{checklistEnabled:true}},
  app:{...element(),scrollTop:0},logout:element(),connectionStatus:element(),
  document:{body:element(),querySelector:selector=>nodes.get(selector)||null,querySelectorAll:()=>[]},
- navigationSvg,contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields,fleetSearchHTML,bindFleetSearch,canUseFeature,requireFeature,accessSignature,checklistEnabled,describeSyncFailure,prepareBackgroundSync,
+ navigationSvg,contextPanel,backButtonHTML,referenceFieldHTML,bindReferenceFields,fleetSearchHTML,bindFleetSearch,homeNoticeState,homeNoticeHTML,canUseFeature,requireFeature,accessSignature,checklistEnabled,describeSyncFailure,prepareBackgroundSync,
  esc:value=>String(value??''),num:String,decimal:()=>'',formHTML:()=>'',checklistFormHTML:()=>'',photoHTML:()=>'',statusHTML:()=>'',pendingHTML:()=>'',connectionHTML:()=>'',
  bindPending(){},bindChecklist(){},bindPhotoControls(){},updateCalculated(){},updatePanels(){},operationDependencies:()=>[],
  transferRecorderBase:()=>10000,recorderBase:()=>10000,parseNumber:Number,isPhoto:()=>false,
@@ -113,4 +113,4 @@ console.log('Transfer form and new payloads omit fleet; stale values are ignored
 
 // Changing the home selection does not rewrite a captured command or an unrelated draft.
 nodes.set('#change-home-context',element());state.session.user.permissions=all;state.context={localCode:'1',materialCode:'9',workFront:'FRENTE A'};state.fixedContext={...state.context};state.screen='menu';state.draft={km:'500',context:{localCode:'OLD',materialCode:'9'}};state.queue=[{id:'captured',command:{data:{local_code:'1',work_front:'FRENTE A'}}}];const capturedBefore=structuredClone(state.queue),draftBefore=structuredClone(state.draft);
-state.renderFlow();assert.match(state.app.innerHTML,/aria-label="TROCAR LOCAL \/ MATERIAL \/ FRENTE/);nodes.get('#change-home-context').onclick();assert.equal(state.contextNext,'menu');assert.match(state.app.innerHTML,/SALVAR/);assert.match(state.app.innerHTML,/value="1"/);contextForm.values={localCode:'2',materialCode:'8',workFront:'FRENTE B'};await contextForm.onsubmit({preventDefault(){}});assert.equal(state.screen,'menu');assert.equal(state.context.localCode,'2');assert.equal(state.context.materialCode,'8');assert.equal(state.context.workFront,'FRENTE B');assert.deepEqual(state.queue,capturedBefore);assert.deepEqual(structuredClone(state.draft),draftBefore);console.log('Seleção inicial altera local/material/frente sem modificar a fila e o rascunho capturados.');
+state.busy=false;state.syncIssue=null;state.needsNetworkLogin=false;state.renderFlow();assert.match(state.app.innerHTML,/data-home-state="pending"/);assert.doesNotMatch(state.app.innerHTML,/id="change-home-context"/);state.contextNext='menu';state.screen='context';state.renderFlow();assert.equal(state.contextNext,'menu');assert.match(state.app.innerHTML,/SALVAR/);assert.match(state.app.innerHTML,/value="1"/);contextForm.values={localCode:'2',materialCode:'8',workFront:'FRENTE B'};await contextForm.onsubmit({preventDefault(){}});assert.equal(state.screen,'menu');assert.equal(state.context.localCode,'2');assert.equal(state.context.materialCode,'8');assert.equal(state.context.workFront,'FRENTE B');assert.deepEqual(state.queue,capturedBefore);assert.deepEqual(structuredClone(state.draft),draftBefore);console.log('Seleção inicial altera local/material/frente sem modificar a fila e o rascunho capturados.');

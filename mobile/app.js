@@ -1,5 +1,5 @@
 // API HTTPS: preserve os identificadores e as filas offline nas atualizações.
-import { contextPanel, backButtonHTML, referenceFieldHTML, bindReferenceFields, fleetSearchHTML, bindFleetSearch } from "./interface.js";
+import { contextPanel, backButtonHTML, referenceFieldHTML, bindReferenceFields, fleetSearchHTML, bindFleetSearch, homeNoticeState, homeNoticeHTML } from "./interface.js";
 import { navigationSvg } from "../web/navigation-icons.js";
 import { LocalAccess } from "./local-access.js";
 import { loginFields } from "./login-fields.js";
@@ -92,13 +92,16 @@ function connectionHTML() {
   return `<span>${typeof navigator < "u" && navigator.onLine === !1 ? "SEM CONEXÃO" : needsNetworkLogin ? "VALIDAR ENVIO" : busy && queue.length ? "ENVIANDO…" : syncIssue?.label || (connected ? "CONECTADO" : "SEM CONEXÃO")}</span>`;
 }
 function statusHTML() {
+  if (screen === "menu" && (homeNoticeState({queue, busy, needsNetworkLogin, online:typeof navigator === "undefined" || navigator.onLine !== false, syncIssue}) || message === "REGISTRO ENVIADO" || !syncIssue && /SALVO NO CELULAR/.test(message))) return "";
   if (needsNetworkLogin) return '<div class="status-message" role="status"><p>VALIDE A CONTA PARA ENVIAR.</p><button class="secondary" id="validate-upload">VALIDAR ENVIO</button></div>';
   return message && !syncIssue && /SALVO NO CELULAR/.test(message) ? '<div class="status-message saved" role="status"><strong>Salvo no aparelho</strong><span>Aguardando envio.</span></div>' : message === "REGISTRO ENVIADO" ? `<div class="status-message" role="status"><strong>Registro enviado</strong><span>Enviado${session?.lastDeliveryAt ? " às " + esc(new Date(session.lastDeliveryAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) : ""}.</span></div>` : message ? `<p class="${syncIssue ? "error" : "success"}" role="status">${esc(message)}</p>` : "";
 }
 function pendingHTML() {
-  return queue.length ? `<section class="card pending"><div class="row"><b>${queue.length} AGUARDANDO ENVIO</b><button class="secondary" id="retry" ${busy ? "disabled" : ""}>${busy ? "ENVIANDO…" : "ENVIAR"}</button></div><p class="queue-note">Registros salvos no aparelho.</p>${queue.filter((r) => r.error || r.lastSendError).map((r) => `<div class="card"><b>${r.kind === "checklist" ? "CHECKLIST · FROTA " + esc(r.fleet) : r.kind === "transfer" ? "TRANSFERÊNCIA" : r.kind === "occurrence" ? "OCORRÊNCIA" : "FROTA " + esc(r.fleet)}</b><p class="error">${esc(apiErrorMessage({ code: r.errorCode, status: r.errorStatus, context: r.errorContext, fields: r.errorFields, message: r.error || r.lastSendError }))}</p>${r.error ? `<button class="secondary" data-correct="${r.id}">REVISAR</button>` : ""}</div>`).join("")}</section>` : "";
+  return queue.length ? `<section class="card pending">${screen === "menu" ? '<button class="secondary" id="close-pending" type="button">FECHAR DETALHES</button>' : ""}<div class="row"><b>${queue.length} AGUARDANDO ENVIO</b><button class="secondary" id="retry" ${busy ? "disabled" : ""}>${busy ? "ENVIANDO…" : "ENVIAR"}</button></div><p class="queue-note">Registros salvos no aparelho.</p>${queue.filter((r) => r.error || r.lastSendError).map((r) => `<div class="card"><b>${r.kind === "checklist" ? "CHECKLIST · FROTA " + esc(r.fleet) : r.kind === "transfer" ? "TRANSFERÊNCIA" : r.kind === "occurrence" ? "OCORRÊNCIA" : "FROTA " + esc(r.fleet)}</b><p class="error">${esc(apiErrorMessage({ code: r.errorCode, status: r.errorStatus, context: r.errorContext, fields: r.errorFields, message: r.error || r.lastSendError }))}</p>${r.error ? `<button class="secondary" data-correct="${r.id}">REVISAR</button>` : ""}</div>`).join("")}</section>` : "";
 }
 function bindPending() {
+  const closePending = document.querySelector('#close-pending');
+  if (closePending) closePending.onclick = () => { document.querySelector('#pending')?.classList.remove('pending-expanded'); app.scrollTop = 0; };
   const validate = document.querySelector('#validate-upload');
   if (validate) validate.onclick = async () => { await saveDraft(); login('Valide sua conta com internet para retomar os envios. Os registros estão salvos.'); };
   const resume = document.querySelector('#return-to-app');
@@ -141,6 +144,8 @@ function updatePanels() {
   }
   const status = document.querySelector("#status"), pending = document.querySelector("#pending");
   status && (status.innerHTML = statusHTML()), pending && (pending.innerHTML = pendingHTML(), bindPending());
+  const home = document.querySelector("#home-panel");
+  if (home) { home.innerHTML = homeContextHTML(); bindHomePanel(); }
 }
 function render() {
   return locked || !session || needsLogin ? login() : renderFlow();
@@ -423,8 +428,26 @@ function activeFeature() {
   return screen.startsWith("checklist") ? "checklist" : ["methods", "scan", "refuel"].includes(screen) ? "refuel" : screen === "transfer" ? "transfer" : screen === "context" ? contextNext === "transfer" ? "transfer" : "refuel" : null;
 }
 function homeContextHTML() {
+  const notice = homeNoticeState({queue, busy, needsNetworkLogin, online:typeof navigator === "undefined" || navigator.onLine !== false, syncIssue});
+  if (notice) return homeNoticeHTML(notice);
   if (!canUseFeature(session, 'refuel') && !canUseFeature(session, 'transfer')) return '';
   return contextPanel(context, { home: true, session });
+}
+function bindHomePanel() {
+  const change = document.querySelector('#change-home-context');
+  if (change) change.onclick = () => { contextNext = 'menu'; contextReturn = null; screen = 'context'; render(); };
+  const notice = document.querySelector('[data-home-notice-action]');
+  if (notice) notice.onclick = async () => {
+    if (notice.dataset.homeNoticeAction === 'validate') {
+      await saveDraft(); login('Valide sua conta com internet para retomar os envios. Os registros estão salvos.');
+    } else if (notice.dataset.homeNoticeAction === 'refresh') {
+      await sync();
+    } else {
+      document.querySelector('#pending')?.classList.add('pending-expanded');
+      const target = document.querySelector('#pending .pending') || document.querySelector('#status');
+      target?.scrollIntoView({block:'start'});
+    }
+  };
 }
 function fleetSelectionHTML(value = "") {
   return fleetSearchHTML(session.fleets, value);
@@ -446,7 +469,7 @@ function renderFlow() {
 
   let content = "";
   if (screen === "context") content = `<form id="context-form">${referenceFieldHTML("localCode", "LOCAL", (contextNext === "menu" ? context.localCode : draft.context?.localCode ?? context.localCode) ?? "")}<datalist id="locations">${[...new Map((session.locations || []).map((l) => [l.local_code, l])).values()].map((l) => `<option value="${esc(l.local_code)}">${esc(l.name)}</option>`).join("")}</datalist>${referenceFieldHTML("materialCode", "MATERIAL", (contextNext === "menu" ? context.materialCode : draft.context?.materialCode ?? context.materialCode) ?? "")}<datalist id="materials">${[...new Map((session.materials || session.locations || []).map((l) => [l.material_code, l])).values()].map((l) => `<option value="${esc(l.material_code)}">${esc(l.material_name)}</option>`).join("")}</datalist>${contextNext !== "transfer" ? `<label>FRENTE<input name="workFront" type="text" maxlength="120" value="${esc((contextNext === "menu" ? context.workFront : draft.context?.workFront ?? context.workFront) ?? "")}" autocomplete="off" list="work-fronts"></label><datalist id="work-fronts">${(session.workFronts || []).map((f) => `<option value="${esc(f.name)}">${esc(f.code)}</option>`).join("")}</datalist>` : ""}<p id="context-error" class="error" role="alert"></p><button class="primary">${contextNext === "menu" ? "SALVAR" : "CONTINUAR"}</button></form>`;
-  else if (screen === "menu") content = homeContextHTML() + `<div class="menu-actions">${canUseFeature(session, "refuel") ? `<button class="primary" data-workflow="methods">${navigationSvg("history", "menu-icon")}<span>ABASTECIMENTO</span></button>` : ""}${canUseFeature(session, "transfer") ? `<button class="primary" data-workflow="transfer">${navigationSvg("operations", "menu-icon")}<span>TRANSFERÊNCIA</span></button>` : ""}${canUseFeature(session, "checklist") && checklistEnabled(session) ? `<button class="primary" data-screen="checklist-fleet">${navigationSvg("checklists", "menu-icon")}<span>CHECKLIST</span></button>` : ""}${!canUseFeature(session, "refuel") && !canUseFeature(session, "transfer") && (!canUseFeature(session, "checklist") || !checklistEnabled(session)) ? "<p>USE O BOTÃO DE OCORRÊNCIA NO TOPO PARA ENVIAR UMA OBSERVAÇÃO.</p>" : ""}</div>`;
+  else if (screen === "menu") content = '<div id="home-panel">' + homeContextHTML() + '</div>' + `<div class="menu-actions">${canUseFeature(session, "refuel") ? `<button class="primary" data-workflow="methods">${navigationSvg("history", "menu-icon")}<span>ABASTECIMENTO</span></button>` : ""}${canUseFeature(session, "transfer") ? `<button class="primary" data-workflow="transfer">${navigationSvg("operations", "menu-icon")}<span>TRANSFERÊNCIA</span></button>` : ""}${canUseFeature(session, "checklist") && checklistEnabled(session) ? `<button class="primary" data-screen="checklist-fleet">${navigationSvg("checklists", "menu-icon")}<span>CHECKLIST</span></button>` : ""}${!canUseFeature(session, "refuel") && !canUseFeature(session, "transfer") && (!canUseFeature(session, "checklist") || !checklistEnabled(session)) ? "<p>USE O BOTÃO DE OCORRÊNCIA NO TOPO PARA ENVIAR UMA OBSERVAÇÃO.</p>" : ""}</div>`;
   else if (screen === "checklist-fleet") content = `<button class="primary" id="checklist-qr" type="button">LER QR</button><button class="primary" id="checklist-manual" type="button" aria-expanded="true" aria-controls="checklist-fleet">DIGITAR FROTA</button><p class="error" id="form-error" role="alert"></p><form id="checklist-fleet">${fleetSelectionHTML(draft.checklist?.fleet || "")}<button class="primary" type="submit">CONTINUAR</button></form>`;
   else if (screen === "checklist-form") content = checklistFormHTML();
   else if (screen === "methods") content = '<button class="primary" id="qr-method">QR CODE</button><button class="primary" id="manual-method">MANUAL</button>';
@@ -462,8 +485,7 @@ function renderFlow() {
     screen = b.dataset.screen, contextReturn = null, screen === "checklist-fleet" && !syncIssue && (message = ""), editId = null, render();
   });
   bindFleetSearch(document, session.fleets);
-  const homeSelection = document.querySelector('#change-home-context');
-  if (homeSelection) homeSelection.onclick = () => { contextNext = 'menu'; contextReturn = null; screen = 'context'; render(); };
+  bindHomePanel();
   const observationButton = document.querySelector("#open-observation");
   observationButton && (observationButton.onclick = () => {
     if (screen === "occurrence") {

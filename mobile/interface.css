@@ -83,6 +83,16 @@ input[name=workFront]{text-overflow:ellipsis}
 .compact-context.home-context .context-item{grid-column:1}
 .compact-context.home-context .context-front{grid-row:3}
 .compact-context.home-context .context-switch{grid-column:2;grid-row:1/4}
+#home-panel{flex:none;min-width:0}
+.compact-context.home-context{min-height:144px;align-content:center;padding:14px 16px}
+.home-notice.home-context{display:block;min-height:144px;margin:0 0 24px;padding:0;border:3px solid #dcc477;border-radius:18px;background:#304a32;color:#f4f7ed}
+.home-notice-content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:138px;margin:0;padding:12px 20px;border:0;border-radius:14px;background:transparent;color:inherit;text-align:center}
+.home-notice-content svg{width:26px;height:26px;flex:none;color:#f0d987}
+.home-notice-content strong{display:block;font-size:20px;font-weight:800;line-height:1.2}
+.home-notice-content span{display:block;font-size:15px;font-weight:400;line-height:1.3;color:#eee8cc}
+.home-context:not(.compact-context) .home-notice-content{grid-column:auto;grid-row:auto}
+.menu-screen #pending{display:none}
+.menu-screen #pending.pending-expanded{display:block}
 .screen-row .compact-context{flex:1;min-width:0;margin:0;padding:10px;gap:8px 6px}
 .screen-row .context-item{font-size:13px;gap:4px;white-space:nowrap}
 .screen-row .context-item b{font-size:17px}

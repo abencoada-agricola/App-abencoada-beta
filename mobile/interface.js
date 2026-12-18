@@ -5,9 +5,27 @@ const paths = {
   location: '<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   material: '<path d="m12 3 9 5v9l-9 5-9-5V8l9-5Z"/><path d="m3 8 9 5 9-5M12 13v9M7.5 5.5l9 5"/>',
   front: '<path d="M5 21V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',
-  swap: '<path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>'
+  swap: '<path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>',
+  pending: '<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>',
+  warning: '<path d="m12 3 10 18H2L12 3ZM12 9v5M12 17h.01"/>',
+  validate: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'
 };
 export const interfaceSvg = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === 'back' ? '2.4' : '1.8'}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+
+export function homeNoticeState({queue = [], busy = false, needsNetworkLogin = false, online = true, syncIssue = null} = {}) {
+  const count = queue.length, review = queue.filter(r => r.deliveryState === 'needs_review' || r.error).length;
+  const records = n => `${n} ${n === 1 ? 'REGISTRO' : 'REGISTROS'}`;
+  if (needsNetworkLogin) return {kind:'validate', icon:'validate', title:['VALIDE A CONTA'], detail:'PARA RETOMAR O ENVIO', action:'validate'};
+  if (review) return {kind:'review', icon:'warning', title:['ENVIO NÃO', 'CONCLUÍDO'], detail:`${records(review)} PARA REVISAR`, action:'pending'};
+  if (!count) return syncIssue?.message ? {kind:'update', icon:'warning', title:['ATUALIZAÇÃO', 'PENDENTE'], detail:'DADOS ANTERIORES PRESERVADOS', action:'refresh'} : null;
+  if (busy && online) return {kind:'sending', icon:'swap', title:['ENVIANDO…'], detail:`${records(count)} AGUARDANDO CONFIRMAÇÃO`, action:'pending'};
+  if (online && (syncIssue || queue.some(r => r.lastSendError || ['unknown','blocked'].includes(r.deliveryState)))) return {kind:'failed', icon:'warning', title:['ENVIO NÃO', 'CONCLUÍDO'], detail:'REGISTROS SALVOS NO CELULAR', action:'pending'};
+  return {kind:'pending', icon:'pending', title:[records(count), 'AGUARDANDO ENVIO'], detail:'SALVOS NO CELULAR', action:'pending'};
+}
+
+export function homeNoticeHTML(notice) {
+  return `<section class="home-context home-notice" data-home-state="${notice.kind}" aria-label="AVISO DE ENVIO" aria-live="polite" aria-atomic="true"><button class="home-notice-content" type="button" ${notice.action === 'validate' ? 'id="validate-upload"' : ''} data-home-notice-action="${notice.action}" aria-label="${esc(notice.title.join(' ') + '. ' + notice.detail + '. ' + (notice.action === 'validate' ? 'VALIDAR ENVIO' : notice.action === 'refresh' ? 'ATUALIZAR DADOS' : 'VER DETALHES'))}">${interfaceSvg(notice.icon)}<strong>${notice.title.map(esc).join('<br>')}</strong><span>${esc(notice.detail)}</span></button></section>`;
+}
 
 export function referenceName(session, kind, code, materialCode = '') {
   if (!code) return '';
