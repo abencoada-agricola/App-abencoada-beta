@@ -1,5 +1,13 @@
 # Alterações atuais
 
+## 18 de dezembro de 2026 — digitação direta da frota no beta 2.0.70
+
+Removido o botão redundante Digitar frota da escolha de frota do checklist. O campo branco já aparece disponível para tocar e digitar, mantendo sugestões locais pelo número, leitura QR e Continuar. No navegador sem scanner nativo, Ler QR continua direcionando o foco ao campo, sem depender do botão removido. Nenhuma mudança em permissões, registros, dados ou app principal.
+
+Validação: testes de menu/permissões e navegador com quatro operações, caixa dinâmica, offline e preservação de filas/rascunhos. O navegador confere a ausência do botão, digitação direta, sugestões e fallback do QR para o campo.
+
+APK online 2.0.70, código 70, build e testes Android aprovados. Instalado sobre o BETA do Nothing Phone A063 com backup privado e 61 arquivos de persistência idênticos imediatamente antes/depois; instalação principal inalterada e inspeção web/nativa aprovada. Conferida a tela aberta no aparelho: botão ausente, campo branco visível/habilitado com entrada numérica, QR e Continuar presentes. Leitura de fila/contexto/rascunho sem alterações nessa conferência, sem criar registros.
+
 ## 18 de dezembro de 2026 — caixa dinâmica no beta 2.0.69
 
 Aplicada a caixa inicial aprovada: local/material/frente alinhados à esquerda e troca circular à direita quando não há avisos; pendências, envio em andamento, revisão, validação e falha de atualização mostram SVG e texto centralizados, sem o controle de troca. Borda dourada e altura mínima de 144 px mantêm a posição das ações. Tocar no aviso abre os detalhes preservados da fila (com Fechar detalhes), a validação da conta ou a atualização. No início, detalhes ficam recolhidos até esse toque, sem duplicar o aviso ou deslocar os botões principais. A seleção de contexto continua acessível nas operações enquanto o resumo exibe um aviso.

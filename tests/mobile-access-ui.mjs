@@ -31,7 +31,7 @@ vm.createContext(state);vm.runInContext(ui+save,state);
 state.session.fleets=[{id:'007',name:'FROTA FICTÍCIA',active:true},{id:'008',name:'INATIVA',active:false}];
 state.session.user.permissions=all;state.screen='scan';state.renderFlow();
 assert.match(state.app.innerHTML,/data-fleet-search/);assert.doesNotMatch(state.app.innerHTML,/<select/);assert.match(state.app.innerHTML,/name="fleet"/);
-state.screen='checklist-fleet';state.renderFlow();assert.match(state.app.innerHTML,/data-fleet-search/);assert.doesNotMatch(state.app.innerHTML,/<form id="checklist-fleet" hidden/);
+state.screen='checklist-fleet';state.renderFlow();assert.doesNotMatch(state.app.innerHTML,/checklist-manual|DIGITAR FROTA/);assert.match(state.app.innerHTML,/data-fleet-search/);assert.doesNotMatch(state.app.innerHTML,/<form id="checklist-fleet" hidden/);
 state.session.fleets=[];state.screen='menu';
 // Every combination of permissions renders only the enabled entry points.
 for(let bits=0;bits<16;bits++){

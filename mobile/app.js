@@ -176,7 +176,7 @@ async function choose(id) {
 }
 async function scan(onFleet = choose, errorElement = null) {
   if (!Capacitor.isNativePlatform()) {
-    errorElement ? document.querySelector("#checklist-manual").click() : manual();
+    errorElement ? document.querySelector('#checklist-fleet [name="fleet"]')?.focus() : manual();
     return;
   }
   try {
@@ -470,7 +470,7 @@ function renderFlow() {
   let content = "";
   if (screen === "context") content = `<form id="context-form">${referenceFieldHTML("localCode", "LOCAL", (contextNext === "menu" ? context.localCode : draft.context?.localCode ?? context.localCode) ?? "")}<datalist id="locations">${[...new Map((session.locations || []).map((l) => [l.local_code, l])).values()].map((l) => `<option value="${esc(l.local_code)}">${esc(l.name)}</option>`).join("")}</datalist>${referenceFieldHTML("materialCode", "MATERIAL", (contextNext === "menu" ? context.materialCode : draft.context?.materialCode ?? context.materialCode) ?? "")}<datalist id="materials">${[...new Map((session.materials || session.locations || []).map((l) => [l.material_code, l])).values()].map((l) => `<option value="${esc(l.material_code)}">${esc(l.material_name)}</option>`).join("")}</datalist>${contextNext !== "transfer" ? `<label>FRENTE<input name="workFront" type="text" maxlength="120" value="${esc((contextNext === "menu" ? context.workFront : draft.context?.workFront ?? context.workFront) ?? "")}" autocomplete="off" list="work-fronts"></label><datalist id="work-fronts">${(session.workFronts || []).map((f) => `<option value="${esc(f.name)}">${esc(f.code)}</option>`).join("")}</datalist>` : ""}<p id="context-error" class="error" role="alert"></p><button class="primary">${contextNext === "menu" ? "SALVAR" : "CONTINUAR"}</button></form>`;
   else if (screen === "menu") content = '<div id="home-panel">' + homeContextHTML() + '</div>' + `<div class="menu-actions">${canUseFeature(session, "refuel") ? `<button class="primary" data-workflow="methods">${navigationSvg("history", "menu-icon")}<span>ABASTECIMENTO</span></button>` : ""}${canUseFeature(session, "transfer") ? `<button class="primary" data-workflow="transfer">${navigationSvg("operations", "menu-icon")}<span>TRANSFERÊNCIA</span></button>` : ""}${canUseFeature(session, "checklist") && checklistEnabled(session) ? `<button class="primary" data-screen="checklist-fleet">${navigationSvg("checklists", "menu-icon")}<span>CHECKLIST</span></button>` : ""}${!canUseFeature(session, "refuel") && !canUseFeature(session, "transfer") && (!canUseFeature(session, "checklist") || !checklistEnabled(session)) ? "<p>USE O BOTÃO DE OCORRÊNCIA NO TOPO PARA ENVIAR UMA OBSERVAÇÃO.</p>" : ""}</div>`;
-  else if (screen === "checklist-fleet") content = `<button class="primary" id="checklist-qr" type="button">LER QR</button><button class="primary" id="checklist-manual" type="button" aria-expanded="true" aria-controls="checklist-fleet">DIGITAR FROTA</button><p class="error" id="form-error" role="alert"></p><form id="checklist-fleet">${fleetSelectionHTML(draft.checklist?.fleet || "")}<button class="primary" type="submit">CONTINUAR</button></form>`;
+  else if (screen === "checklist-fleet") content = `<button class="primary" id="checklist-qr" type="button">LER QR</button><p class="error" id="form-error" role="alert"></p><form id="checklist-fleet">${fleetSelectionHTML(draft.checklist?.fleet || "")}<button class="primary" type="submit">CONTINUAR</button></form>`;
   else if (screen === "checklist-form") content = checklistFormHTML();
   else if (screen === "methods") content = '<button class="primary" id="qr-method">QR CODE</button><button class="primary" id="manual-method">MANUAL</button>';
   else if (screen === "scan") content = `${mode === "recorder" ? '<button class="primary" id="scan">ABRIR CÂMERA</button>' : ""}<form id="fleet-code">${fleetSelectionHTML()}<button class="secondary" type="submit">CONTINUAR</button></form>`;
@@ -702,10 +702,8 @@ async function chooseChecklist(value) {
 function bindChecklist() {
   const fleetForm = document.querySelector("#checklist-fleet");
   if (fleetForm) {
-    const error = document.querySelector("#form-error"), manualButton = document.querySelector("#checklist-manual");
-    manualButton.onclick = () => {
-      fleetForm.hidden = !1, manualButton.setAttribute("aria-expanded", "true"), error.textContent = "", fleetForm.elements.fleet.focus();
-    }, fleetForm.onsubmit = async (event) => {
+    const error = document.querySelector("#form-error");
+    fleetForm.onsubmit = async (event) => {
       event.preventDefault(), error.textContent = "";
       try {
         await chooseChecklist(fleetForm.elements.fleet.value);
